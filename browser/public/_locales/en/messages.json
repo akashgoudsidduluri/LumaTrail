@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "LumaTrail",
+    "description": "LumaTrail fork of Nanobrowser. Modified for this distribution."
+  },
+  "extDescription": {
+    "message": "An AI agent that works in your browser, in a side panel beside the page"
+  },
+  "actionTitle": {
+    "message": "Open LumaTrail"
+  },
+  "commandOpenPanel": {
+    "message": "Open the LumaTrail panel"
+  },
+  "menuAskAboutSelection": {
+    "message": "Ask LumaTrail about this"
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"lumatrail-fixture-bench","private":true,"packageManager":"pnpm@10.34.7","dependencies":{"@node-llama-cpp/linux-x64":"3.22.5","node-llama-cpp":"3.22.5"}}

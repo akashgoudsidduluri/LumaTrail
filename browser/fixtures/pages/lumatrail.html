@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Workshop supplies</title>
+<style>body{font:18px/1.6 system-ui;margin:5vh auto;max-width:660px}label,output,div{display:block;margin:15px 0}input,button{padding:10px}div{background:#eef2fd;padding:12px}</style>
+<h1>Workshop supplies</h1>
+<section id="fields"></section>
+<output id="results"></output>
+<label>Maximum price <input type="range" id="price" min="0" max="100" step="5" value="10"></label>
+<output id="shown">10</output>
+<div role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="10" aria-valuenow="3" aria-label="Rating" id="rating">3</div>
+<button id="replace">Replace product field</button>
+<output id="audit">No searches</output>
+<script>
+const get=id=>document.getElementById(id);
+const fields=[['support','Search support'],['products','Search products']];
+if(location.search==='?b')fields.reverse();
+const log=[];
+const edited=name=>{
+ if(log.at(-1)!==name)log.push(name);
+ get('audit').textContent='Edited: '+log.join(', ');
+};
+for(const [name,label] of fields){
+ const el=document.createElement('label'),input=document.createElement('input');
+ input.type='search';input.id=name;el.append(label,input);get('fields').append(el);
+ input.oninput=()=>{
+  edited(name);
+  get('results').textContent=(name==='products'?'Catalog results for ':'Help articles for ')+input.value;
+ };
+}
+get('price').oninput=e=>{edited('price');get('shown').textContent=e.target.value};
+get('rating').onkeydown=e=>{
+ if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+ edited('rating');
+ const n=Math.max(0,Math.min(10,Number(e.target.getAttribute('aria-valuenow'))+(e.key==='ArrowRight'?1:-1)));
+ e.target.setAttribute('aria-valuenow',n); e.target.textContent=n;
+};
+get('replace').onclick=()=>{edited('replace');get('products').replaceWith(get('products').cloneNode());get('products').value=''};
+</script></html>

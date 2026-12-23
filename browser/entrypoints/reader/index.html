@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"
+  ><head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; frame-src 'none'" />
+    <title>LumaTrail Reader</title></head
+  >
+  <body>
+    <header
+      ><img width="28" height="28" alt="" src="/icon-32.png" /><strong>Local reader</strong
+      ><button id="end" disabled>Clear</button></header
+    >
+    <main>
+      <p
+        >Search the current page’s headings, passages and tables. The first table row is treated as a header. Numeric
+        totals cover matching rows.</p
+      >
+      <form
+        ><label for="q">Find text or filter rows</label
+        ><input id="q" type="search" maxlength="100" required placeholder="e.g. overdue" autocomplete="off" /><button
+          id="go"
+          >Read current tab</button
+        ></form
+      >
+      <p id="status" role="status">On this device only · No model request</p>
+      <section aria-live="polite"></section>
+    </main>
+    <script type="module" src="../../src/reader/app.ts"></script> </body
+></html>

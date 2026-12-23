@@ -1,0 +1,44 @@
+# LumaTrail privacy notes
+
+Modified by LumaTrail for this independent Nanobrowser fork.
+
+## Reader
+
+Reader searches passages and table cells on your device after you select Read current tab.
+It uses the active HTTP(S) document, checks its identity again and displays a local snapshot.
+It has no model, analytics, export, chat history or server. Clear erases the displayed
+results and query. The view also clears on tab switches, observed navigation and expiry.
+Page changes can make a snapshot stale. A single-page app can change without navigation.
+Chrome may retain its temporary activeTab grant after Clear until navigation or tab close.
+
+The separate Reader extension requests activeTab and scripting. Its extension pages block
+outbound connections with a content security policy. The same reader inside the agent
+shares the agent's much broader permissions. Other running agent tasks and the website's
+own network activity are independent of Reader.
+
+The reader excludes forms, common edit controls, frames and many hidden elements.
+It refuses pages with recognized authentication and card fields. Detection cannot
+identify every custom login, hidden string, medical detail or other sensitive passage.
+Do not use this development build on private accounts.
+
+## Agent
+
+Use a clean, separate Chrome profile with public or synthetic data. This extension requests
+debugger and broad host permissions. It can observe and change sites. Ask is the default.
+Some actions may proceed without prompting. Stop the agent before signing in. Do not
+put passwords, one-time codes, private keys or payment details in chat or files.
+
+The configured model service may receive prompts, page text, URLs, tool outputs, prior
+chat, saved instructions and attachments. The side panel shows the chat provider origin
+or service, not every downstream processor. A proxy or local server may forward requests.
+Check its privacy terms. Local execution of the extension does not guarantee local inference.
+Voice transcription can use a separate provider. Model discovery and connection testing
+also contact services. Model-requested screenshots are off by default for new runs.
+Enabling them applies across sites and providers. Manual screenshots, existing images and
+attachments are separate. Changing this setting does not revoke an in-flight request.
+
+Keys and history are kept in Chrome profile storage without a separate encrypted vault.
+Run records can include tool arguments and page data. Removing local records cannot erase
+anything already sent to a provider. For an isolated trial, remove the test profile after use.
+The release configuration disables upstream analytics and the uninstall survey.
+This build has no independent data-loss prevention service or audited credential store.

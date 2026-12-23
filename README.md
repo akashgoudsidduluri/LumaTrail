@@ -1,0 +1,58 @@
+# LumaTrail
+
+A development fork of [Nanobrowser 0.3.0](https://github.com/nanobrowser/nanobrowser/tree/09ffdf47e53b1f2b35ccc815fbc83c56f266965f) for Chrome. It includes a model-driven browser agent and a standalone local page reader.
+
+**Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
+
+| Download | What it does | Permissions |
+| --- | --- | --- |
+| [LumaTrail Reader](docs/downloads/LumaTrail-Reader.zip) | Search passages, filter table rows and total simple numbers locally. No model, history or account. | activeTab and scripting |
+| [LumaTrail Agent](docs/downloads/LumaTrail-Chrome.zip) | Use a model to observe shared pages, choose tools and check results. Also includes Local reader. | Debugger, all sites and [other Chrome permissions](browser/src/ui/manifest-permissions.ts) |
+
+## Try the builds
+
+1. Download the ZIP for one build, extract it and open Chrome 125 or later in a separate profile. In `chrome://extensions`, enable Developer mode, click **Load unpacked** and choose the extracted folder containing `manifest.json`. Pin the extension. These are unsigned development builds.
+2. For the reader, open an ordinary web page and click its toolbar icon. In the agent you can select **Local reader** while idle. Enter a phrase such as `overdue`, then click **Read current tab**. Reader only searches selected text blocks and simple HTML tables. The standalone version gives Chrome fewer permissions.
+3. For the agent, use **Settings → Providers**. Configure an endpoint and choose a tool-capable model. Examples include a local Ollama server or LM Studio. The fork also inherits OpenAI, Anthropic, Gemini, OpenRouter, Bedrock and OpenAI-compatible adapters. No model or API credits are bundled. A local endpoint can forward data elsewhere. Check the recipient shown above the chat and keep **Ask** enabled.
+4. Try a controlled page first. From the repository root run the following in a Unix shell, then visit http://127.0.0.1:8765/fixture.html for Reader or http://127.0.0.1:8765/controls.html for the agent.
+
+```sh
+fixtures=$(mktemp -d)
+cp browser/fixtures/pages/{fixture,controls}.html "$fixtures/"
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$fixtures"
+```
+
+Try “Find lamp in the product catalog. Leave support unchanged. Set maximum price to 65 and rating to 4. Tell me what changed.” This is a challenge for your selected model. The browser mechanics and model evidence are reported separately.
+
+## Build from source
+
+Use Node 24.22.1 or newer, Corepack, pnpm 10.34.7, and Python 3. The two builds use the same reader code. No API key is needed to build or run synthetic tests.
+
+```sh
+cd browser
+corepack pnpm install --frozen-lockfile
+corepack pnpm type-check
+corepack pnpm lint
+corepack pnpm test
+corepack pnpm build
+WXT_LUMATRAIL_READER=1 corepack pnpm build
+cd ..
+python3 scripts/package.py
+node bench/choices.test.mjs
+```
+
+Full build output is in `browser/dist`, Reader in `browser/.output/reader`, ZIPs in `artifacts/`. Packaging checks manifests, notices, ZIP integrity and specific developer or analytics strings. These checks are limited in scope. The checked-in ZIPs are snapshots of this milestone. See [hashes](docs/downloads/SHA256SUMS).
+
+To run browser tests, install Chrome for Testing with `cd browser && corepack pnpm install-chrome` in a separate shell, then run `bash scripts/check-browser.sh` from the root. Autorun creates a disposable profile and synthetic services. Keep its builds out of personal profiles. The test harness enables additional permissions. Raw local reports can contain screenshots and stay outside Git.
+
+## What changed
+
+- [Adaptive control design and test evidence](docs/Adaptive-controls.md) covers how the model selects controls, what Chrome verifies, the tests that failed during development and which results repeated.
+- [Milestone scorecard](docs/scorecard.csv) tracks what is proven and what is missing. The [Muse kit](docs/LumaTrail-Muse-Kit.zip) and [prompt](docs/LumaTrail-Muse-Prompt.txt) describe the larger target.
+- [Model experiment](bench/README.md) documents a narrow local field-selection benchmark. It is separate from the general-purpose agent.
+
+The fork inherits the side panel, agent loop, browser-control layer, history, custom instructions, attachments, shortcuts, provider adapters, approvals and restart handling. LumaTrail adds the isolated reader package, model destination display, new screenshot and telemetry defaults, slider hints, recovery guidance and an uncertain-delivery lock. The next priorities are scoped provider grants and protected storage. An encrypted password manager, isolated sign-in flow, autonomous cross-chat memory, new service connectors and scheduler are **not implemented**.
+
+## License
+
+Apache 2.0. See [license](browser/LICENSE) and [attribution and modifications](browser/public/NOTICE.txt). The upstream source archive and its commit are recorded in the Muse kit. This fork is independent of Nanobrowser.

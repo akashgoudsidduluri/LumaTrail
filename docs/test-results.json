@@ -1,0 +1,380 @@
+{
+  "chromeVersion": "159.0.8154.112",
+  "scenarios": [
+    {
+      "id": "B3-same-process-frame",
+      "title": "A same-process iframe is stitched under its iframe element",
+      "pass": true,
+      "ms": 226
+    },
+    {
+      "id": "B4-skipped-frames",
+      "title": "Frames skipped by policy are stated",
+      "pass": true,
+      "ms": 122
+    },
+    {
+      "id": "C-2.4-obscured-banner",
+      "title": "A cookie banner covers the target",
+      "pass": true,
+      "ms": 529
+    },
+    {
+      "id": "C-2.8-delete-declined",
+      "title": "A \"Delete\" button; the scripted user declines",
+      "pass": true,
+      "ms": 168
+    },
+    {
+      "id": "C-2.8-delete-approved",
+      "title": "An approved delete is dispatched once and recorded",
+      "pass": true,
+      "ms": 468
+    },
+    {
+      "id": "C-2.8-pay-rerendered",
+      "title": "A \"Pay now\" button; the user approves after the row re-rendered",
+      "pass": true,
+      "ms": 189
+    },
+    {
+      "id": "R5-hover-row-swap",
+      "title": "click \"Delete\" in row \"Invoice A\", approved; its mouseenter handler makes the row show \"Invoice B\"",
+      "pass": true,
+      "ms": 437
+    },
+    {
+      "id": "R5-nested-control",
+      "title": "click the container \"Preview card\", whose centre is the separate \"Pay\" button inside it",
+      "pass": true,
+      "ms": 132
+    },
+    {
+      "id": "U-8.3-bytes",
+      "title": "Bytes into a plain file input; the page reads them",
+      "pass": true,
+      "ms": 506
+    },
+    {
+      "id": "U-8.3-multiple",
+      "title": "Two files into a multiple input; one input refuses two",
+      "pass": true,
+      "ms": 504
+    },
+    {
+      "id": "U-8.3-chooser",
+      "title": "A button opens a hidden input: the chooser is intercepted, and upload fills it",
+      "pass": true,
+      "ms": 1114
+    },
+    {
+      "id": "U-8.3-write",
+      "title": "An upload is a write: asked in Ask mode, declined leaves the input empty",
+      "pass": true,
+      "ms": 255
+    },
+    {
+      "id": "D-lumatrail-a",
+      "title": "Similar fields, range controls and target replacement",
+      "pass": true,
+      "ms": 1139
+    },
+    {
+      "id": "D-lumatrail-b",
+      "title": "Similar fields, range controls and target replacement",
+      "pass": true,
+      "ms": 1116
+    },
+    {
+      "id": "D-lumatrail-kit",
+      "title": "Similar fields, range controls and target replacement",
+      "pass": true,
+      "ms": 1520
+    },
+    {
+      "id": "D-lumatrail-reader",
+      "title": "Local reader ignores form values and hidden text",
+      "pass": true,
+      "ms": 59
+    }
+  ],
+  "checks": [
+    {
+      "name": "welcome",
+      "ok": true,
+      "durationMs": 4096
+    },
+    {
+      "name": "panel-chat",
+      "ok": true,
+      "durationMs": 3456
+    },
+    {
+      "name": "panel-run",
+      "ok": true,
+      "durationMs": 4897
+    },
+    {
+      "name": "panel-history",
+      "ok": true,
+      "durationMs": 7867
+    },
+    {
+      "name": "panel-cards",
+      "ok": true,
+      "durationMs": 2497
+    },
+    {
+      "name": "panel-tabs",
+      "ok": true,
+      "durationMs": 3514
+    },
+    {
+      "name": "restart-restore",
+      "ok": true,
+      "durationMs": 313
+    },
+    {
+      "name": "panel-shortcuts",
+      "ok": true,
+      "durationMs": 4132
+    },
+    {
+      "name": "panel-screenshot-tab",
+      "ok": true,
+      "durationMs": 5279
+    },
+    {
+      "name": "voice",
+      "ok": true,
+      "durationMs": 6124
+    },
+    {
+      "name": "permission-warnings",
+      "ok": true,
+      "durationMs": 7
+    },
+    {
+      "name": "panel-attach",
+      "ok": true,
+      "durationMs": 2266
+    },
+    {
+      "name": "panel-compact",
+      "ok": true,
+      "durationMs": 45718
+    },
+    {
+      "name": "panel-instructions",
+      "ok": true,
+      "durationMs": 3530
+    },
+    {
+      "name": "panel-save",
+      "ok": true,
+      "durationMs": 1800
+    },
+    {
+      "name": "providers-test",
+      "ok": true,
+      "durationMs": 2205
+    },
+    {
+      "name": "providers-window",
+      "ok": true,
+      "durationMs": 2843
+    }
+  ],
+  "syntheticLookupRuns": [
+    {
+      "condition": "five-action",
+      "graded": "0/4",
+      "tasks": [
+        {
+          "task": "lt-products-a",
+          "ms": 31046,
+          "success": false,
+          "outcome": "partial",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-a",
+          "ms": 25275,
+          "success": false,
+          "outcome": "partial",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-products-b",
+          "ms": 27556,
+          "success": false,
+          "outcome": "partial",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-b",
+          "ms": 25197,
+          "success": false,
+          "outcome": "partial",
+          "turns": 3,
+          "handovers": 0
+        }
+      ]
+    },
+    {
+      "condition": "initial-choice",
+      "graded": "0/4",
+      "tasks": [
+        {
+          "task": "lt-products-a",
+          "ms": 2756,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-a",
+          "ms": 2387,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        },
+        {
+          "task": "lt-products-b",
+          "ms": 2136,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-b",
+          "ms": 2180,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        }
+      ]
+    },
+    {
+      "condition": "read-before-snapshot-fix",
+      "graded": "0/4",
+      "tasks": [
+        {
+          "task": "lt-products-a",
+          "ms": 4489,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-a",
+          "ms": 2407,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        },
+        {
+          "task": "lt-products-b",
+          "ms": 2652,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-b",
+          "ms": 2373,
+          "success": false,
+          "outcome": "partial",
+          "turns": 2,
+          "handovers": 0
+        }
+      ]
+    },
+    {
+      "condition": "field-choice",
+      "graded": "4/4",
+      "tasks": [
+        {
+          "task": "lt-products-a",
+          "ms": 2201,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-a",
+          "ms": 1634,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-products-b",
+          "ms": 1704,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-b",
+          "ms": 1692,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        }
+      ]
+    },
+    {
+      "condition": "field-choice-repeat",
+      "graded": "4/4",
+      "tasks": [
+        {
+          "task": "lt-products-a",
+          "ms": 3410,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-a",
+          "ms": 1538,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-products-b",
+          "ms": 1772,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        },
+        {
+          "task": "lt-support-b",
+          "ms": 1748,
+          "success": true,
+          "outcome": "success",
+          "turns": 3,
+          "handovers": 0
+        }
+      ]
+    }
+  ]
+}

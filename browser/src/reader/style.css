@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  color: #163932;
+  background: #f6f9f7;
+}
+body {
+  margin: 0;
+  width: min(386px, 100vw);
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+header {
+  display: flex;
+  padding: 14px 18px;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid #d7e6e1;
+  background: white;
+  font-size: 16px;
+}
+main {
+  padding: 0 18px 18px;
+}
+p {
+  color: #506660;
+}
+input,
+button {
+  font: inherit;
+  border: 1px solid #c9dcd4;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: white;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+input,
+#go {
+  width: 100%;
+  margin-top: 7px;
+  box-sizing: border-box;
+}
+#go {
+  background: #105849;
+  color: white;
+}
+#end {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 5px 10px;
+}
+label {
+  font-weight: 600;
+}
+#status {
+  font-size: 12px;
+}
+section p {
+  background: white;
+  color: inherit;
+  padding: 10px 12px;
+  border: 1px solid #dce8e1;
+  border-radius: 9px;
+  margin: 6px 0;
+}

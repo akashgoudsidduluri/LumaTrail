@@ -1,0 +1,4 @@
+browser/.github/
+bench/node_modules/
+*.gguf
+artifacts/

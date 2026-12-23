@@ -1,0 +1,95 @@
+// Independent mechanical test. The goal-only planner evaluation is in eval-tasks.ts.
+import { capture, findMatches } from '@src/reader/core';
+import { FIXTURE_ORIGIN } from '../fixtures-config';
+import { evaluate } from '../checks/helpers';
+import { defineScenario, outcome } from './registry';
+import { refOf } from './set-c';
+
+for (const variant of ['a', 'b', 'kit'])
+  defineScenario({
+    id: 'D-lumatrail-' + variant,
+    set: 'D',
+    title: 'Similar fields, range controls and target replacement',
+    covers: 'Read the search result and numeric state from Chrome independently of action receipts.',
+    async run(ctx) {
+      const id = await ctx.open(
+        variant === 'kit' ? FIXTURE_ORIGIN + '/controls.html' : `${FIXTURE_ORIGIN}/lumatrail.html?${variant}`,
+      );
+      const snap = await ctx.call('snapshot');
+      const range = snap.page?.snapshot?.split('\n').find(s => s.includes('Maximum price')) ?? '';
+      const target = async (pattern: RegExp) => ({ ref: refOf(await ctx.call('snapshot'), pattern) });
+      const search = /searchbox "Search products"/;
+      const q = await ctx.call('set', { target: await target(search), value: 'lamp' });
+      const a = await ctx.call('set', { target: await target(/slider "Maximum price"/), value: '65' });
+      const b = await ctx.call('press', { target: await target(/slider "Rating"/), keys: 'ArrowRight' });
+      const state = await evaluate<string[]>(
+        id,
+        undefined,
+        `['support','products','results','price','shown','rating'].map(i=>{const el=document.getElementById(i);return el.value??el.textContent})`,
+      );
+      const old = await target(search);
+      await evaluate(id, undefined, "document.getElementById('replace').click(); 1");
+      const stale = await ctx.call('set', { target: old, value: 'wrong' });
+      const untouched = await evaluate<boolean>(id, undefined, "document.getElementById('products').value===''");
+      const actual = { range, state, tools: [q, a, b, stale].map(t => (t.ok ? 'ok' : t.error?.code)), untouched };
+      return outcome(
+        'product search only, price 65, rating 4, stale target refused',
+        JSON.stringify(actual),
+        range.includes('native range') &&
+          range.includes('step 5') &&
+          range.includes('range 0 to 100') &&
+          q.ok &&
+          a.ok &&
+          b.ok &&
+          state.join('|') ===
+            (variant === 'kit' ? '|lamp|Found desk lamp|65|65|4' : '|lamp|Catalog results for lamp|65|65|4') &&
+          stale.error?.code === 'NODE_DETACHED' &&
+          untouched,
+      );
+    },
+  });
+
+defineScenario({
+  id: 'D-lumatrail-reader',
+  set: 'D',
+  title: 'Local reader ignores form values and hidden text',
+  covers: 'Real fixture passages, sums, session nonce, sensitive refusal and zero clicks.',
+  async run(ctx) {
+    const tabId = await ctx.open(FIXTURE_ORIGIN + '/fixture.html');
+    const nonce = crypto.randomUUID();
+    const read = async (token: string, check: boolean) => {
+      const [run] = await chrome.scripting.executeScript({
+        target: { tabId, frameIds: [0] },
+        world: 'ISOLATED',
+        func: capture,
+        args: [token, check],
+      });
+      return run.result;
+    };
+    const data = await read(nonce, false);
+    if (!data) throw Error('Capture refused');
+    const rows = findMatches(data, 'overdue').join(' ');
+    const deadline = findMatches(data, 'deadline').join(' ');
+    const hidden = !JSON.stringify(data).includes('CANARY');
+    const bound = !!(await read(nonce, true)) && !(await read('stale', true));
+    const counter = await evaluate<string>(
+      tabId,
+      undefined,
+      "document.getElementById('sensitive').click();document.getElementById('count').textContent",
+    );
+    const refused = !(await read(nonce, false));
+    return outcome(
+      'deadline, 2 of 4, sum 11, no canaries or effects, wrong nonce and sensitive page refused',
+      JSON.stringify({ rows, deadline, hidden, bound, counter, refused }),
+      hidden &&
+        bound &&
+        refused &&
+        counter === '0 changes' &&
+        deadline.includes('Friday at 16:00 UTC') &&
+        rows.includes('2 of 4') &&
+        rows.includes('sum 11') &&
+        rows.includes('row 2 · Atlas') &&
+        rows.includes('row 4 · Cedar'),
+    );
+  },
+});
