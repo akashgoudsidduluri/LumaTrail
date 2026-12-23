@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.3.1 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.3.2 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -12,7 +12,7 @@ LumaTrail 0.3.1 is a Chrome extension that uses your chosen model to work with w
 ## Try the builds
 
 1. Download the ZIP for one build, extract it and open Chrome 125 or later in a separate profile. In `chrome://extensions`, enable Developer mode, click **Load unpacked** and choose the extracted folder containing `manifest.json`. Pin the extension. These are unsigned development builds.
-2. For the reader, open an ordinary web page and click its toolbar icon. In the agent you can select **Local reader** while idle. Enter a phrase such as `overdue`, then click **Read current tab**. Reader only searches selected text blocks and simple HTML tables. The standalone version gives Chrome fewer permissions.
+2. For the reader, open an ordinary web page and click its toolbar icon. In the agent you can select **Local reader** while idle. Enter a phrase such as `overdue`, then click **Read current tab**. Reader only searches selected text blocks, visible labels and simple HTML tables. The standalone version gives Chrome fewer permissions.
 3. For the agent, use **Settings → Providers**. Configure an endpoint and choose a tool-capable model. Examples include a local Ollama server or LM Studio. The fork also inherits OpenAI, Anthropic, Gemini, OpenRouter, Bedrock and OpenAI-compatible adapters. No model or API credits are bundled. A local endpoint can forward data elsewhere. Check the recipient shown above the chat and keep **Ask** enabled.
 4. Try a controlled page first. From the repository root run the following in a Unix shell, then visit http://127.0.0.1:8765/fixture.html for Reader or http://127.0.0.1:8765/controls.html for the agent.
 
@@ -46,6 +46,8 @@ Full build output is in `browser/dist`, Reader in `browser/.output/reader`, ZIPs
 To run browser tests, install Chrome for Testing with `cd browser && corepack pnpm install-chrome` in a separate shell, then run `bash scripts/check-browser.sh` from the root. Autorun creates a disposable profile and synthetic services. Keep its builds out of personal profiles. The test harness enables additional permissions. Raw local reports can contain screenshots and stay outside Git.
 
 ## Latest checks
+
+[Public website checks](docs/Live-check.md) cover GitHub, Python documentation, a product page, a rail route and a movie listing. Version 0.3.2 adds card labels and flags partial reads.
 
 [Version 0.3.1 results](docs/test-results-0.3.1.json) include 16 Chrome scenarios and four constrained local-model lookup tasks. The [development handoff](docs/handoff/START-HERE.md) describes the source included in the Muse kit. Build numbers refer to the extension. The numbered architecture specification describes longer-term goals.
 

@@ -93,3 +93,33 @@ defineScenario({
     );
   },
 });
+
+defineScenario({
+  id: 'D-lumatrail-mixed-tables',
+  set: 'D',
+  title: 'Reading a public repository-style page',
+  covers: 'Skip merged and oversized tables without hiding the rest of the page or renumbering citations.',
+  async run(ctx) {
+    const tabId = await ctx.open(FIXTURE_ORIGIN + '/reader-tables.html');
+    const [captureResult] = await chrome.scripting.executeScript({
+      target: { tabId, frameIds: [0] },
+      world: 'ISOLATED',
+      func: capture,
+      args: [crypto.randomUUID(), false],
+    });
+    const data = captureResult.result;
+    if (!data) throw Error('Reader refused mixed tables');
+    const lines = findMatches(data, 'reader').join(' ');
+    return outcome(
+      '4 tables skipped, remaining table retains original index and no false totals',
+      JSON.stringify({ lines, omitted: data.skippedTables }),
+      data.skippedTables === 4 &&
+        lines.includes('Passage') &&
+        lines.includes('Reader card title') &&
+        findMatches(data, '538 km').length === 1 &&
+        lines.includes('Table 3 / row 2') &&
+        !lines.includes('unsupported') &&
+        data.rows.every(r => r.table === 3),
+    );
+  },
+});

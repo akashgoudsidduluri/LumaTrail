@@ -1,10 +1,12 @@
 # LumaTrail privacy notes
 
-LumaTrail 0.3.1 · See NOTICE.txt in the extension package for source attribution.
+LumaTrail 0.3.2 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 
-Reader searches passages and table cells on your device after you select Read current tab.
+Reader searches passages, short labels and table cells on your device after you select Read current tab.
+It flags skipped tables, label limits and shortened passages. Merged, nested or oversized tables
+are excluded as units. Very large pages can still exceed the document budget.
 It uses the active HTTP(S) document, checks its identity again and displays a local snapshot.
 It has no model, analytics, export, chat history or server. Clear erases the displayed
 results and query. The view also clears on tab switches, observed navigation and expiry.

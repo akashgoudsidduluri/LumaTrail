@@ -1,5 +1,5 @@
 import './style.css';
-import { capture, findMatches } from './core';
+import { capture, findMatches, readingNotice } from './core';
 const form = document.querySelector('form')!;
 const field = document.querySelector<HTMLInputElement>('#q')!;
 const status = document.querySelector('#status')!;
@@ -66,7 +66,8 @@ form.onsubmit = async event => {
     if (!check?.result || check.documentId !== first.documentId || (await active()) !== tabId) throw Error();
     if (epoch !== generation || document.hidden) return;
     const lines = findMatches(first.result, query);
-    status.textContent = first.result.origin + ' · Local snapshot · ' + lines.length + ' result lines';
+    status.textContent =
+      first.result.origin + ' · Local snapshot · ' + lines.length + ' result lines' + readingNotice(first.result);
     for (const line of lines.slice(0, 100)) {
       const p = document.createElement('p');
       p.textContent = line;
@@ -78,7 +79,7 @@ form.onsubmit = async event => {
   } catch {
     if (epoch === generation)
       end(
-        'Reading unavailable. Check for sign-in or payment fields, a restricted page, a large table, or a changed tab.',
+        'Reading unavailable. Check for sign-in or payment fields, a restricted page, a large page, or a changed tab.',
       );
   } finally {
     if (epoch === generation) go.disabled = false;

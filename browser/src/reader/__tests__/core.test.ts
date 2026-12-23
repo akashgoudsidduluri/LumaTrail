@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findMatches } from '../core';
+import { findMatches, readingNotice } from '../core';
 describe('local reader', () => {
   const data = {
     origin: 'https://example.org',
@@ -11,6 +11,14 @@ describe('local reader', () => {
       ['C', 'Open', '7'],
     ].map((cells, i) => ({ table: 1, row: i + 1, cells })),
   };
+  it('reports omitted tables and abbreviated passages separately from matches', () => {
+    expect(readingNotice(data)).toBe('');
+    expect(readingNotice({ ...data, limitedLabels: true })).toContain('some labels omitted');
+    expect(readingNotice({ ...data, skippedTables: 1 })).toContain('1 table skipped');
+    expect(readingNotice({ ...data, skippedTables: 2, truncated: true })).toBe(
+      ' · Partial page · 2 tables skipped · long passages shortened',
+    );
+  });
   it('cites passages and rows and totals only matches', () => {
     expect(findMatches(data, 'deadline')).toEqual(['Passage 1 · Deadline Friday']);
     expect(findMatches(data, 'OPEN')).toEqual([

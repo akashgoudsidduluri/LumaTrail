@@ -1,6 +1,13 @@
 // Runs only in the top frame's isolated world. No agent, storage or network dependencies.
 export type Row = { table: number; row: number; cells: string[] };
-export type Reading = { origin: string; excerpts: string[]; rows: Row[] };
+export type Reading = {
+  origin: string;
+  excerpts: string[];
+  rows: Row[];
+  skippedTables?: number;
+  truncated?: boolean;
+  limitedLabels?: boolean;
+};
 
 export function capture(nonce: string, check: boolean): Reading | null {
   const world = globalThis as typeof globalThis & { lumatrailReader?: string };
@@ -40,23 +47,56 @@ export function capture(nonce: string, check: boolean): Reading | null {
     }
     return joined.replace(/\s+/g, ' ');
   }
-  const blocks = document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,dt,dd,blockquote,figcaption');
+  const prose = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,blockquote,figcaption';
+  const blocks = document.querySelectorAll(prose);
   const tables = document.querySelectorAll('table');
-  if (blocks.length > 1500 || tables.length > 20) return null;
+  if (blocks.length > 1500) return null;
+  result.skippedTables = Math.max(0, tables.length - 20);
   for (const el of blocks) {
     if (!visible(el) || el.closest('table')) continue;
     const s = text(el, false);
+    if (s.length > 600) result.truncated = true;
     if (s) result.excerpts.push(s.slice(0, 600));
   }
-  for (const [i, table] of Array.from(tables).entries()) {
+  for (const [i, table] of Array.from(tables).slice(0, 20).entries()) {
     if (!visible(table)) continue;
-    if (table.rows.length > 500 || table.querySelector('table,[rowspan],[colspan]')) return null;
+    // Never compute totals from part of a table. Other tables and prose remain useful.
+    if (
+      table.rows.length > 500 ||
+      table.parentElement?.closest('table') ||
+      table.querySelector('table,[rowspan],[colspan]') ||
+      Array.from(table.rows).some(row => row.cells.length > 40)
+    ) {
+      result.skippedTables++;
+      continue;
+    }
     for (const row of table.rows) {
       if (!visible(row)) continue;
-      if (row.cells.length > 40) return null;
       const cells = Array.from(row.cells, c => (visible(c) ? text(c, true) : ''));
       result.rows.push({ table: i + 1, row: row.rowIndex + 1, cells });
     }
+  }
+  // Card titles and route metrics can be plain text leaves outside semantic prose.
+  // Spend only the unused budget, without duplicating prose or reading skipped tables.
+  const labels = document.querySelectorAll('div,span,a,time');
+  for (let i = 0; i < labels.length; i++) {
+    if (i >= 3000 || --remaining < 0 || result.excerpts.length >= 1500) {
+      result.limitedLabels = true;
+      break;
+    }
+    const el = labels[i];
+    if (el.childElementCount || el.closest(prose + ',table') || !visible(el)) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 1 || rect.height <= 1) continue;
+    const value = el.textContent.trim().replace(/\s+/g, ' ');
+    if (!value) continue;
+    if (value.length > budget) {
+      result.limitedLabels = true;
+      break;
+    }
+    budget -= value.length;
+    if (value.length > 600) result.truncated = true;
+    result.excerpts.push(value.slice(0, 600));
   }
   return result;
 }
@@ -85,4 +125,13 @@ export function findMatches(data: Reading, query: string) {
     for (const r of matches) lines.push('Table ' + id + ' / row ' + r.row + ' · ' + r.cells.join(' | '));
   }
   return lines;
+}
+
+export function readingNotice(data: Reading): string {
+  const count = data.skippedTables ?? 0;
+  const notes = [];
+  if (count) notes.push(count === 1 ? '1 table skipped' : count + ' tables skipped');
+  if (data.truncated) notes.push('long passages shortened');
+  if (data.limitedLabels) notes.push('some labels omitted');
+  return notes.length ? ' · Partial page · ' + notes.join(' · ') : '';
 }

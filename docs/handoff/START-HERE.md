@@ -1,4 +1,4 @@
-# LumaTrail 0.3.1 · Development handoff
+# LumaTrail 0.3.2 · Development handoff
 
 Upload LumaTrail-Muse-Kit.zip and use LumaTrail-Muse-Prompt.txt. The kit includes the current source, two local test pages, the target architecture, a blank scorecard and the acceptance tests. All sample content is fictional. The design document illustrates intended decisions. Check the source and test records to see what works today.
 

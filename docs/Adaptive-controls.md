@@ -71,7 +71,7 @@ The first reader run failed on an invalid DOM table collection. It now enumerate
 
 ## Remaining privacy work
 
-Use the standalone reader for a restricted permission set. Its isolated-world function reads the active top-level document on request, matches text locally, treats row one as the header and omits totals for mixed or nonnumeric cells. It does not support arbitrary page questions, nested tables, CSV export or a universal sensitive-content detector. Clear invalidates the UI snapshot. Chrome controls the activeTab grant.
+Use the standalone reader for a restricted permission set. Its isolated-world function reads the active top-level document on request, matches text locally, treats row one as the header and omits totals for mixed or nonnumeric cells. Version 0.3.2 reports omitted tables and shortened passages, so merged or nested tables no longer block unrelated prose. It does not support arbitrary page questions, CSV export or a universal sensitive-content detector. Clear invalidates the UI snapshot. Chrome controls the activeTab grant.
 
 The full agent's chat history, custom instructions and summary of an ongoing conversation are distinct. Instructions can be included across chats. The build has no autonomous durable personal memory. Endpoint display and blocking missing model selections reduce mistakes. They cannot enforce destination and data grants across all providers. An independent policy broker, OS-protected secrets, suspended observation during sign-in, an availability-only calendar connector and bounded scheduling remain future work. Keep credentials out of chat. Do not deploy on personal accounts or allow unattended consequential actions.
 
