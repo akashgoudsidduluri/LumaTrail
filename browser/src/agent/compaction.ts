@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Step 2 of context management: compaction. Everything older than the recent part is replaced
 // by the action ledger, written by code, and a summary written by the model. The user's
 // messages and the `ask_user` exchanges of that part are kept, in order. One cumulative
@@ -8,7 +9,7 @@ import type { ModelMessage } from '@src/llm';
 import { activeBranch, appendEntry, putEntry } from '@src/store/conversations';
 import type { Entry, EntryOf, LedgerLine, MessagePart } from '@src/store/types';
 import { contextChars, groupResults, messageEntries } from './context';
-import { NOTE_LABEL, note } from './records';
+import { isStoredNote, note } from './records';
 import { CONTRACT } from './prompt';
 import { learnFrom, turnEffort } from './run';
 import type { ResolvedModel } from './run';
@@ -422,7 +423,7 @@ export async function summarise(
   });
   learnFrom(model, reply);
   const text = reply.error ? '' : reply.text.trim();
-  return text && !text.startsWith(NOTE_LABEL) ? text : null;
+  return text && !isStoredNote(text) ? text : null;
 }
 
 export interface CompactionResult {

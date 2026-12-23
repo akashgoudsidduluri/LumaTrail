@@ -1,6 +1,6 @@
 # LumaTrail
 
-A development fork of [Nanobrowser 0.3.0](https://github.com/nanobrowser/nanobrowser/tree/09ffdf47e53b1f2b35ccc815fbc83c56f266965f) for Chrome. It includes a model-driven browser agent and a standalone local page reader.
+LumaTrail 0.3.1 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -45,6 +45,10 @@ Full build output is in `browser/dist`, Reader in `browser/.output/reader`, ZIPs
 
 To run browser tests, install Chrome for Testing with `cd browser && corepack pnpm install-chrome` in a separate shell, then run `bash scripts/check-browser.sh` from the root. Autorun creates a disposable profile and synthetic services. Keep its builds out of personal profiles. The test harness enables additional permissions. Raw local reports can contain screenshots and stay outside Git.
 
+## Latest checks
+
+[Version 0.3.1 results](docs/test-results-0.3.1.json) include 16 Chrome scenarios and four constrained local-model lookup tasks. The [development handoff](docs/handoff/START-HERE.md) describes the source included in the Muse kit. Build numbers refer to the extension. The numbered architecture specification describes longer-term goals.
+
 ## What changed
 
 - [Adaptive control design and test evidence](docs/Adaptive-controls.md) covers how the model selects controls, what Chrome verifies, the tests that failed during development and which results repeated.
@@ -55,4 +59,4 @@ The fork inherits the side panel, agent loop, browser-control layer, history, cu
 
 ## License
 
-Apache 2.0. See [license](browser/LICENSE) and [attribution and modifications](browser/public/NOTICE.txt). The upstream source archive and its commit are recorded in the Muse kit. This fork is independent of Nanobrowser.
+Apache 2.0. See [license](browser/LICENSE) and [attribution and modifications](browser/public/NOTICE.txt).

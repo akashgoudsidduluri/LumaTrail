@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
@@ -28,7 +29,7 @@ const full: Shortcut = {
 };
 
 describe('SKILL.md', () => {
-  it('writes the Agent Skills shape with the Nanobrowser fields under metadata', () => {
+  it('writes the Agent Skills shape with the LumaTrail fields under metadata', () => {
     expect(toSkillMd(full)).toBe(
       [
         '---',
@@ -37,7 +38,7 @@ describe('SKILL.md', () => {
         'disable-model-invocation: true',
         'user-invocable: true',
         'metadata:',
-        '  nanobrowser:',
+        '  lumatrail:',
         '    start-url: https://www.concursolutions.com/',
         '    mode: ask',
         '    provider: p1',

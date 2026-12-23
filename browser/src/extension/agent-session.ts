@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // A conversation's layer session as the extension makes it: the hand-over policy, the agent's own labels for the
 // boundary, `human` for ask_user, no clock on write cards, 15 minutes for ask_user, and the host's write policy,
 // blocked sites and tab placement passed in.
@@ -6,7 +7,13 @@ import type { LayerPort } from '@src/agent/ports';
 import type { PageBorder } from './border';
 
 /** The extension's labels, defused wherever page text holds them. */
-export const AGENT_LABELS = ['[Nanobrowser note', 'browser-state', 'agent-notes', 'custom-instructions'];
+export const AGENT_LABELS = [
+  '[LumaTrail note',
+  '[Nanobrowser note',
+  'browser-state',
+  'agent-notes',
+  'custom-instructions',
+];
 
 /** ask_user waits 15 minutes in agent sessions: a person may be in another window. */
 export const ASK_TIMEOUT_MS = 15 * 60_000;

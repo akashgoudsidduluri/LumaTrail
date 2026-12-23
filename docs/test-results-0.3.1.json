@@ -1,0 +1,154 @@
+{
+  "version": "0.3.1",
+  "vitest": {
+    "passed": 961,
+    "skipped": 6
+  },
+  "scenarios": [
+    {
+      "id": "B3-same-process-frame",
+      "pass": true,
+      "ms": 321
+    },
+    {
+      "id": "B4-skipped-frames",
+      "pass": true,
+      "ms": 251
+    },
+    {
+      "id": "C-2.4-obscured-banner",
+      "pass": true,
+      "ms": 704
+    },
+    {
+      "id": "C-2.8-delete-declined",
+      "pass": true,
+      "ms": 193
+    },
+    {
+      "id": "C-2.8-delete-approved",
+      "pass": true,
+      "ms": 505
+    },
+    {
+      "id": "C-2.8-pay-rerendered",
+      "pass": true,
+      "ms": 234
+    },
+    {
+      "id": "R5-hover-row-swap",
+      "pass": true,
+      "ms": 575
+    },
+    {
+      "id": "R5-nested-control",
+      "pass": true,
+      "ms": 180
+    },
+    {
+      "id": "U-8.3-bytes",
+      "pass": true,
+      "ms": 539
+    },
+    {
+      "id": "U-8.3-multiple",
+      "pass": true,
+      "ms": 552
+    },
+    {
+      "id": "U-8.3-chooser",
+      "pass": true,
+      "ms": 1141
+    },
+    {
+      "id": "U-8.3-write",
+      "pass": true,
+      "ms": 332
+    },
+    {
+      "id": "D-lumatrail-a",
+      "pass": true,
+      "ms": 1330
+    },
+    {
+      "id": "D-lumatrail-b",
+      "pass": true,
+      "ms": 1342
+    },
+    {
+      "id": "D-lumatrail-kit",
+      "pass": true,
+      "ms": 1674
+    },
+    {
+      "id": "D-lumatrail-reader",
+      "pass": true,
+      "ms": 137
+    }
+  ],
+  "checks": [
+    {
+      "name": "welcome",
+      "ok": true,
+      "durationMs": 4235
+    },
+    {
+      "name": "panel-cards",
+      "ok": true,
+      "durationMs": 2794
+    },
+    {
+      "name": "panel-history",
+      "ok": true,
+      "durationMs": 8440
+    },
+    {
+      "name": "panel-shortcuts",
+      "ok": true,
+      "durationMs": 4496
+    },
+    {
+      "name": "restart-restore",
+      "ok": true,
+      "durationMs": 551
+    }
+  ],
+  "lookup": {
+    "model": "Qwen3 0.6B Q8_0 with constrained field choices",
+    "result": "4/4",
+    "runs": [
+      {
+        "task": "lt-products-a",
+        "outcome": "success",
+        "success": true,
+        "ms": 1623,
+        "turns": 3,
+        "handovers": 0
+      },
+      {
+        "task": "lt-support-a",
+        "outcome": "success",
+        "success": true,
+        "ms": 1381,
+        "turns": 3,
+        "handovers": 0
+      },
+      {
+        "task": "lt-products-b",
+        "outcome": "success",
+        "success": true,
+        "ms": 1301,
+        "turns": 3,
+        "handovers": 0
+      },
+      {
+        "task": "lt-support-b",
+        "outcome": "success",
+        "success": true,
+        "ms": 1625,
+        "turns": 3,
+        "handovers": 0
+      }
+    ]
+  }
+}

@@ -1,9 +1,5 @@
-> Modified by LumaTrail. For fork issues use the private security reporting channel on the [LumaTrail repository](https://github.com/akashgoudsidduluri/LumaTrail/security) if enabled. The policy below is for the upstream project. Do not post sensitive material in public.
+# LumaTrail security reporting
 
-# Security Policy
+Modified by LumaTrail for this repository. Use the [project security page](https://github.com/akashgoudsidduluri/LumaTrail/security) to report issues privately if private reporting is enabled. Otherwise, request a private contact from the maintainer without posting sensitive details.
 
-## Reporting a Vulnerability
-
-If you find a security vulnerability, please **do not** disclose it in public issues, pull requests or discussions.
-
-Report it through a [GitHub Security Advisory](https://github.com/nanobrowser/nanobrowser/security/advisories/new), so it can be fixed before it is made public.
+Include the build version, Chrome version and relevant settings. Use synthetic data. Keep private content, credentials and live session details out of public issues and screenshots.

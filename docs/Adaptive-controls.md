@@ -47,7 +47,13 @@ The controls remain general-purpose. There is no product-specific selector in th
 | Separate model-free path | [reader](../browser/src/reader/), [build definitions](../browser/wxt.config.ts) |
 | Controlled Chrome scenarios | [mechanical tests](../browser/src/background/scenarios/lumatrail.ts), [task graders](../browser/src/background/checks/eval-tasks.ts) |
 
-## What the evidence supports
+## Version 0.3.1 verification
+
+The [latest measurements](test-results-0.3.1.json) cover 961 passing unit tests, six skipped tests, 16 Chrome scenarios and five additional checks covering onboarding, approval cards, history, shortcuts and restart recovery. The constrained local model completed all four lookup tasks again. The extension now uses LumaTrail in notifications, tab groups, exported chats and settings. Existing saved shortcuts and conversation note markers remain readable.
+
+For the visual test, the production panel used a local LM Studio compatible test endpoint. The narrow Qwen3 adapter did not pass the generic onboarding tool probe. It was added through provider settings for the controlled field-selection tasks. It is not a general tool-calling model recommendation. The slider and approval tests used scripted tool calls in a real browser. Declining the mock send left the local submission counter at zero. No real account was involved.
+
+## Earlier 0.3.0 evidence
 
 Chrome for Testing 159.0.8154.112 ran on Linux with temporary profiles and synthetic data. See the [sanitized results](test-results.json), [scorecard](scorecard.csv) and [repeatable commands](../scripts/check-browser.sh). The selected suites are not an exhaustive test of the upstream project.
 

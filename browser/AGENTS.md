@@ -6,7 +6,7 @@ This file provides guidance to AI coding assistants (e.g., Claude Code, GitHub C
 
 ## Project Overview
 
-This repository is the next version of Nanobrowser, an AI web automation Chrome extension, rebuilt from the ground up. It has two parts:
+LumaTrail is a Chrome extension for AI web automation with a separate local reader. It has two parts:
 
 - **The browser control layer**: a deterministic layer that observes a page, acts on it, and reports what happened. It is part of the extension, and its client is the extension's own agent, in-process.
 - **The extension** that end users run: the side panel, the one agent that works in it, model providers, and the features around them. It sits on top of the layer.
@@ -72,9 +72,9 @@ For the agent and the extension:
 - `src/test-panel/` - The layer's test panel (React); a developer-only entrypoint, opened on a tab with the `open-test-panel` command (unbound by default; bind it in `chrome://extensions/shortcuts`)
 - `src/background/` - The layer's test extension in the worker: the test panel's messages and `UserPrompt`, and the automated checks and scenario sets that `pnpm autorun` runs (`checks/`, `scenarios/`). The product's controller is created in `src/extension/layer.ts`
 - `fixtures/` - Static test pages for the layer's and the extension's scenario sets, the fixture server (with a fake OpenAI-compatible model) and `autorun.mjs`
-- `README.md`, `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, `LICENSE`, `.github/` - The project's pages for users and contributors, the issue templates, the CI workflow and the file guard (`.github/workflows/`), which fails a pull request that changes a file only the maintainer changes. `PRIVACY.md` says what data leaves the browser and where it goes; a change to that updates it
+- `README.md`, `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, `LICENSE` and `public/NOTICE.txt` cover usage, attribution and development.
 - `AGENTS.md` - This file; `CLAUDE.md` is a link to it
-- `.env.example` - The PostHog key and host a production build reads; with both set it sends analytics, and development and autorun builds never send to PostHog
+- `.env.example` documents the production telemetry policy. Production analytics are disabled.
 
 The extension:
 
@@ -102,7 +102,7 @@ pnpm 10.34.7 is pinned in `package.json` (`packageManager`). If the global `pnpm
 - `pnpm install` - Install dependencies (also runs `wxt prepare`)
 - `pnpm dev` - WXT development mode; load `dist/` unpacked in Chrome
 - `pnpm build` - Build the Chrome MV3 extension into `dist/`
-- `pnpm zip` - Build, then pack `dist/` into `dist-zip/nanobrowser-<version>.zip` (source maps left out) for a release or the Chrome Web Store
+- `pnpm zip` - Build, then pack `dist/` into `dist-zip/lumatrail-<version>.zip` (source maps left out) for a release or the Chrome Web Store
 - `pnpm type-check` - TypeScript type checking
 - `pnpm lint` - ESLint, including the import rules: the layer's (`src/browser-control/`) and the extension's (Import rules, above)
 - `pnpm test` - Unit tests (Vitest); tests live in `__tests__/` folders under `src/`
@@ -112,7 +112,7 @@ pnpm 10.34.7 is pinned in `package.json` (`packageManager`). If the global `pnpm
 - `pnpm clean-chrome` - Ask, then remove the whole `~/.cache/puppeteer` (shared with other projects that use Puppeteer; they download their browser again)
 - `pnpm autorun <check>[,<check>...] [--args <json>] [--scale <n>] [--product-permissions]` - Build an autorun copy of the extension into `.output/autorun`, start the fixture server and Chrome for Testing (headless, plain process, no external CDP, `--use-mock-keychain`), run the named checks in the extension and print the reports. `--scale 2` runs Chrome with that device scale factor, as on a Retina display. The autorun copy requires the Chrome permissions the product only asks for (tab groups, notifications, downloads); `--product-permissions` builds with the product's permission lists into `.output/autorun-product`, for the `without-permissions` check. `pnpm autorun permission-warnings` checks that the product's manifest adds no install warning to the old version's; run it before every release. Results go to `fixtures/.results/` (ignored by git)
 
-CI (`.github/workflows/ci.yml`) runs `prettier --check`, `pnpm lint`, `pnpm type-check`, `pnpm test` and `pnpm build` on every push and pull request, on Ubuntu with the newest Node 24 and the pinned pnpm. Its actions are pinned to a commit, and its token can only read. The browser checks (`pnpm autorun`) and the checks that call real models (the evaluations, the model smoke run) are not in CI: they are run by hand, before a merge that touches what they cover and before a release. The file guard (`.github/workflows/file-guard.yml`) is the other required check on a pull request: it fails one that changes a path on its deny list (the files tools run or load on their own, and the other files only the maintainer changes) or a path with unusual characters, or 300 files or more, and it never checks out the pull request's code. `CONTRIBUTING.md` says in words which files a pull request may not change. CI runs on a pull request from a fork once a maintainer approves the run.
+Run type-check, lint, unit tests and a production build before delivery. The root scripts cover the two Chrome builds and selected browser checks.
 
 The extension's dependencies: `ai` with `@ai-sdk/anthropic`, `@ai-sdk/google`, `@ai-sdk/openai` and `@ai-sdk/amazon-bedrock`, `aws4fetch` (signing for Bedrock's model list), `idb`, `react-markdown` with `rehype-sanitize` and `remark-gfm`, and `@radix-ui/react-dialog`; `fake-indexeddb` is a development dependency for the store tests. Any other dependency is proposed in a pull request that changes only `dependencies` or `devDependencies` in `package.json`, with the lockfile `pnpm install` writes, as `CONTRIBUTING.md` says, and the maintainers decide. Settings → About lists them with their licences, and a unit test keeps that list equal to `package.json`.
 

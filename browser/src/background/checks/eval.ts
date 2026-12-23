@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Evaluations with real models. Run by hand, never as a gate:
 //   NB_LIVE=1 pnpm autorun eval --args '{"kind":"anthropic","model":"claude-haiku-4-5-20251001"}'
 //   pnpm autorun eval --args '{"kind":"ollama","model":"qwen3:8b","tools":"short"}'
@@ -205,7 +206,7 @@ async function runOne(
     ms,
     cards: cards.map(c => `${c.answer}: ${c.target}`),
     handovers: host.handovers.length,
-    loopNotes: results.filter(t => /\[Nanobrowser note: you (made the same call|have repeated)/.test(t)).length,
+    loopNotes: results.filter(t => /\[LumaTrail note: you (made the same call|have repeated)/.test(t)).length,
     compactions: branch.filter(e => e.type === 'compaction').length,
     estimate: ratios.length
       ? {

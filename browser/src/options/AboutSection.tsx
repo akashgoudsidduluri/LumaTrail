@@ -10,17 +10,20 @@ export function AboutSection() {
   return (
     <div className="flex flex-col gap-6">
       <h2 className="sr-only">{t('settings.nav.about')}</h2>
-      <SettingsCard title="LumaTrail · Based on Nanobrowser" className="flex flex-col gap-1">
+      <SettingsCard title="LumaTrail" className="flex flex-col gap-1">
         <p className="text-sm">{t('about.version', { version: manifest.version })}</p>
         <p className="text-sm text-nb-muted">{t('about.license', { license: 'Apache-2.0' })}</p>
         <p className="text-sm">
           {t('about.website')}{' '}
-          <a className="text-nb-link underline" href={websiteUrl('/', 'about')} target="_blank" rel="noreferrer">
-            nanobrowser.ai (upstream)
+          <a className="text-nb-link underline" href={websiteUrl('/')} target="_blank" rel="noreferrer">
+            LumaTrail on GitHub
           </a>
         </p>
       </SettingsCard>
       <SettingsCard title={t('about.licences')}>
+        <a className="text-sm text-nb-link underline" href="/NOTICE.txt" target="_blank" rel="noreferrer">
+          Nanobrowser · Apache-2.0
+        </a>
         <ul className="flex flex-col gap-1 text-sm">
           {LICENCES.map(l => (
             <li key={l.name} className="flex flex-wrap gap-x-2">

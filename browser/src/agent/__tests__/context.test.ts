@@ -1,8 +1,22 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 import { describe, expect, it } from 'vitest';
 import { MAX_FILES } from '@src/store/attachments';
 import { KEEP_SCREENSHOTS, toModelMessages } from '../context';
 import { toDisplay } from '../display';
 import type { Entry, EntryBody } from '@src/store/types';
+
+import { isStoredNote, note } from '../records';
+
+it('reads earlier notes but only writes the new label', () => {
+  expect(note('resumed')).toBe('[LumaTrail note: resumed]');
+  for (const prefix of ['LumaTrail', 'Nanobrowser']) {
+    const text = '[' + prefix + ' note: resumed]';
+    expect(isStoredNote(text)).toBe(true);
+    expect(isStoredNote(text, 'resumed')).toBe(true);
+    expect(isStoredNote(text, 'different')).toBe(false);
+  }
+  expect(isStoredNote('Page text [LumaTrail note: resumed]')).toBe(false);
+});
 
 let n = 0;
 const entry = (body: EntryBody): Entry =>
@@ -49,7 +63,7 @@ describe('toModelMessages', () => {
         appOwned: { kind: 'notice' },
         message: {
           role: 'user',
-          parts: [{ type: 'text', text: '[Nanobrowser note: the user acted on tab 12; observe before acting]' }],
+          parts: [{ type: 'text', text: '[LumaTrail note: the user acted on tab 12; observe before acting]' }],
         },
       }),
       entry({ type: 'message', message: { role: 'user', parts: [{ type: 'text', text: 'For two people' }] } }),
@@ -66,7 +80,7 @@ describe('toModelMessages', () => {
     expect(assistant[1].providerOptions).toEqual({ google: { thoughtSignature: 's' } });
     const last = messages[3].content as Array<{ text: string }>;
     expect(last.map(p => p.text)).toEqual([
-      '[Nanobrowser note: the user acted on tab 12; observe before acting]',
+      '[LumaTrail note: the user acted on tab 12; observe before acting]',
       'For two people',
     ]);
   });
@@ -123,7 +137,7 @@ describe('toModelMessages', () => {
     });
     const list = {
       type: 'text' as const,
-      text: '[Nanobrowser note: files attached to this message: ...]',
+      text: '[LumaTrail note: files attached to this message: ...]',
       attached: { kind: 'file' as const, label: 'all files' },
     };
     const files = [text('old.md'), ...Array.from({ length: MAX_FILES - 1 }, (_, i) => img(`file${i}`))];
@@ -281,7 +295,7 @@ describe('toDisplay', () => {
       entry({
         type: 'message',
         appOwned: { kind: 'notice' },
-        message: { role: 'user', parts: [{ type: 'text', text: '[Nanobrowser note: x]' }] },
+        message: { role: 'user', parts: [{ type: 'text', text: '[LumaTrail note: x]' }] },
       }),
       entry({ type: 'ui', kind: 'notice', data: { text: 'Stopped', tone: 'warn' } }),
     ];
@@ -318,7 +332,7 @@ describe('tool results stay with their reply', () => {
       entry({
         type: 'message',
         appOwned: { kind: 'notice' },
-        message: { role: 'user', parts: [{ type: 'text', text: '[Nanobrowser note: restarted]' }] },
+        message: { role: 'user', parts: [{ type: 'text', text: '[LumaTrail note: restarted]' }] },
       }),
       entry({
         type: 'message',

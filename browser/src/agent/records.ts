@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Conversation and run records. Every write of a run goes through here, in this order: the assistant message at the end
 // of its stream, an intent record before each tool runs (awaited until its transaction completes, so a mutation is
 // never dispatched before its intent is on disk), the tool result when it returns, with the layer's structured result
@@ -15,7 +16,14 @@ import type {
 } from '@src/store/types';
 
 /** The fixed label of a note from the extension. */
-export const NOTE_LABEL = '[Nanobrowser note:';
+export const NOTE_LABEL = '[LumaTrail note:';
+// A previous build wrote the original tag to history. Keep it readable without rewriting conversations.
+const storedNoteLabels = [NOTE_LABEL, '[Nanobrowser note:'];
+export function isStoredNote(text: string, body?: string): boolean {
+  return storedNoteLabels.some(label =>
+    body === undefined ? text.startsWith(label) : text === label + ' ' + body + ']',
+  );
+}
 
 /** A note: the extension's own words, in its own part, opened by the label and closed by its bracket. */
 export function note(text: string): string {

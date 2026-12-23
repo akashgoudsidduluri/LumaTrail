@@ -1,6 +1,6 @@
 # LumaTrail privacy notes
 
-Modified by LumaTrail for this independent Nanobrowser fork.
+LumaTrail 0.3.1 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 

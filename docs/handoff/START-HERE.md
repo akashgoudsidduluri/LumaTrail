@@ -1,0 +1,39 @@
+# LumaTrail 0.3.1 · Development handoff
+
+Upload LumaTrail-Muse-Kit.zip and use LumaTrail-Muse-Prompt.txt. The kit includes the current source, two local test pages, the target architecture, a blank scorecard and the acceptance tests. All sample content is fictional. The design document illustrates intended decisions. Check the source and test records to see what works today.
+
+## Start with the running build
+
+Extract LumaTrail-Source.zip into a new directory. Inside it, README.md explains setup and lists the production ZIPs. The browser directory contains both extension builds, including the shared reader code. Keep browser/LICENSE and browser/public/NOTICE.txt with the source. Make changes in a fresh checkout and retain the original dependencies and notices.
+
+Use Node 24.22.1 or newer, Corepack, pnpm 10.34.7, Python 3 and a clean Chrome 125+ profile. A model key is unnecessary for the synthetic tests. From the extracted kit directory run the following in a Unix shell.
+
+```sh
+sha256sum -c SHA256SUMS
+unzip LumaTrail-Source.zip -d project
+cd project/browser
+corepack pnpm install --frozen-lockfile
+corepack pnpm type-check
+corepack pnpm lint
+corepack pnpm test
+corepack pnpm build
+WXT_LUMATRAIL_READER=1 corepack pnpm build
+corepack pnpm install-chrome
+cd ..
+python3 scripts/package.py
+bash scripts/check-browser.sh
+```
+
+Run the temporary fixture service only from a directory containing the test pages. See ACCEPTANCE.md for manual tasks. Never load an autorun test extension into a personal browser profile. Keep raw screenshots and tool traces private.
+
+## What to preserve and improve
+
+| Area | Code under browser/src | Next check |
+| --- | --- | --- |
+| Browser tasks | agent, browser-control, extension | Let the model choose from live evidence. Reject changed targets, verify visible effects and avoid replaying uncertain writes. |
+| Model connections | llm, options, extension | Bind each data grant to the exact destination and scope. Block silent provider changes. |
+| Local reader | reader | Check the active document, evidence citations, expiry, hidden values and sensitive-field refusal. |
+| History and memory | store, side-panel | Keep instructions separate from conversation summaries. Add protected storage before using real secrets. |
+| Later work | See the specification | Trusted sign-in handoff, service grants, read-only calendar availability and bounded scheduling require separate verification. |
+
+Use the same fixtures, test prompts and Chrome version for each comparison. Report the observable end state, unintended changes and unsupported cases. Keep live-model measurements separate from scripted tool execution. The current evidence in project/docs provides a starting point for the new scorecard.

@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 import { describe, expect, it } from 'vitest';
 import type { Conversation, Entry, EntryBody } from '@src/store/types';
 import { conversationMarkdown, exportName } from '../export';
@@ -45,6 +46,9 @@ describe('export', () => {
   it('writes the conversation with its steps in brief', () => {
     const md = conversationMarkdown(conversation, branch, new Date('2026-10-07T10:00:00Z'));
     expect(md).toContain('# Book a table: Friday?');
+    expect(md).toContain('Exported from LumaTrail');
+    expect(md).toContain('## LumaTrail ·');
+    expect(md).not.toContain('Nanobrowser');
     expect(md).toContain('## You · 2026-10-07 09:00\n\nBook a table for two on Friday');
     expect(md).toContain('- ✓ set · [a3] textbox «Name» · set-value · dispatched');
     expect(md).toContain('Booked for **Friday at 8pm**.');
@@ -103,7 +107,7 @@ describe('a selection', () => {
     const part = parts[0] as { text: string; attached: { kind: string } };
     expect(part.attached.kind).toBe('selection');
     expect(part.text).toBe(
-      '[Nanobrowser note: the user selected this text on the page «Kettle sale» («https://shop.example/kettle?id=1»).]\n<<<page-content N site=shop.example>>>\nKettle: 49.90\n<<<end-page-content N>>>',
+      '[LumaTrail note: the user selected this text on the page «Kettle sale» («https://shop.example/kettle?id=1»).]\n<<<page-content N site=shop.example>>>\nKettle: 49.90\n<<<end-page-content N>>>',
     );
   });
 });

@@ -28,7 +28,7 @@ import {
   updateConversation,
 } from '@src/store/conversations';
 import { DEFAULT_SETTINGS, getLive, removeLive, setLive, settingsStorage } from '@src/store/settings';
-import { NOTE_LABEL, RunWriter } from '@src/agent/records';
+import { isStoredNote, RunWriter } from '@src/agent/records';
 import { planRestore, RESTART_NOTE, takenOver } from '@src/agent/restore';
 import { runCompaction } from '@src/agent/compaction';
 import { attachmentKind, MAX_CONVERSATION, MAX_FILE, MAX_FILES } from '@src/agent/attachments';
@@ -339,7 +339,7 @@ export class RunManager {
       const noted =
         last?.type === 'message' &&
         !!last.appOwned &&
-        last.message.parts.some(p => p.type === 'text' && p.text === `${NOTE_LABEL} ${RESTART_NOTE}]`);
+        last.message.parts.some(p => p.type === 'text' && isStoredNote(p.text, RESTART_NOTE));
       if (!noted && (plan.results.length > 0 || plan.reopen || run.status === 'running'))
         await writer.appNote(plan.note);
       if (run.steering.length) this.#returned.set(conversationId, run.steering);

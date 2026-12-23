@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // What the model is sent, built from the active branch. Stored messages become the AI SDK's messages; entries that are
 // not messages are left out; a `context_edit` replaces a stored text; consecutive messages of one role are sent as one
 // message with several parts, so roles alternate on the wire and a note is still a part of its own.
@@ -5,7 +6,7 @@ import type { ModelMessage } from '@src/llm';
 import type { Entry, EntryOf, MessagePart, StoredMessage } from '@src/store/types';
 import { MAX_FILES } from '@src/store/attachments';
 import { applyCompaction, latestCompaction } from './compaction';
-import { NOTE_LABEL } from './records';
+import { isStoredNote } from './records';
 
 type UserPart = { type: 'text'; text: string } | { type: 'image'; image: string; mediaType: string };
 type AssistantPart =
@@ -57,7 +58,7 @@ function elide(message: StoredMessage, stub: string): StoredMessage {
 
 /** A file the user attached, as sent: an image, or a text file's content (not the note that lists them). */
 const isFile = (p: MessagePart) =>
-  p.type === 'image' || (p.type === 'text' && p.attached?.kind === 'file' && !p.text.startsWith(NOTE_LABEL));
+  p.type === 'image' || (p.type === 'text' && p.attached?.kind === 'file' && !isStoredNote(p.text));
 
 function userParts(parts: MessagePart[], sent: { keep: Set<MessagePart>; drop?: Set<MessagePart> }): UserPart[] {
   const out: UserPart[] = [];

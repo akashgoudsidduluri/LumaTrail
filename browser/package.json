@@ -1,12 +1,12 @@
 {
-  "name": "nanobrowser",
-  "version": "0.3.0",
+  "name": "lumatrail",
+  "version": "0.3.1",
   "private": true,
   "description": "AI web automation Chrome extension",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nanobrowser/nanobrowser.git"
+    "url": "https://github.com/akashgoudsidduluri/LumaTrail.git"
   },
   "type": "module",
   "scripts": {
