@@ -100,8 +100,8 @@ describe('what creates and clears debt', () => {
     expect(clearsDebt('snapshot', ok('s', { page: page(4, 'full') }), item)).toBe(true);
     expect(clearsDebt('scroll', effect(4), item)).toBe(true);
     expect(clearsDebt('scroll', effect(3), item)).toBe(false);
-    expect(clearsDebt('wait', ok('w', { data: { met: 'text' } }), item)).toBe(true);
-    expect(clearsDebt('wait', ok('w', { data: { met: 'time' } }), item)).toBe(false);
+    expect(clearsDebt('wait', ok('w', { data: { met: 'text' } }), item, 1)).toBe(true);
+    expect(clearsDebt('wait', ok('w', { data: { met: 'time' } }), item, 1)).toBe(false);
     expect(clearsDebt('snapshot', failed('MODAL_PENDING'), item)).toBe(false);
     expect(clearsDebt('snapshot', ok('s', { page: { ...page(4, 'full'), tabId: 2 } }), item)).toBe(false);
   });
@@ -301,4 +301,92 @@ it('locks subsequent changes on unknown dispatch and still allows inspection', a
   );
   expect(next.end.outcome).toBe('partial');
   expect(resumed.started).toEqual([]);
+});
+
+describe('research completion', () => {
+  const read = { toolCalls: [call('read', { focus: 'copper plate' }, 'focus')] };
+  const evidenceLayer = () =>
+    new FakeLayer({
+      read: () =>
+        ok('UNSELECTED', {
+          data: {
+            tabId: 1,
+            origin: 'https://museum.example',
+            content: 'The copper plate dates from 1920.',
+            offset: 0,
+            remaining: 0,
+            partial: false,
+          },
+        }),
+    });
+  const file = (content: string) => ({
+    toolCalls: [call('save_file', { filename: 'report.md', mimeType: 'text/markdown', content }, 'save')],
+  });
+  it('refuses invented citations before offering a download and never calls that save successful', async () => {
+    const { end, texts } = await run([read, file('[[cite:bogus]]'), doneCall('success', 'end')], evidenceLayer(), {
+      agentTool: async () => {
+        throw Error('unexpected download');
+      },
+    });
+    expect(texts.save).toContain('nothing saved');
+    expect(end.outcome).toBe('partial');
+  });
+  it('requires evidence on the plain-text and done paths, including after a restart', async () => {
+    const first = await run(
+      [read, { text: 'Finished.' }, doneCall('success', 'bad'), doneCall('success', 'again')],
+      evidenceLayer(),
+    );
+    expect(first.end.outcome).toBe('partial');
+    expect(first.texts.bad).toContain('exact');
+    const resumed = await run([doneCall('success', 'a'), doneCall('partial', 'b')], evidenceLayer(), {
+      restore: { debt: [], guards: first.loop.guards.state },
+    });
+    expect(resumed.texts.a).toContain('exact');
+  });
+  it('passes the final cited report to the existing save handler and omits unselected data', async () => {
+    let report = '';
+    const model = new ScriptedModel((request, index) => {
+      const prompt = JSON.stringify(request.prompt);
+      const token = prompt.match(/\[\[cite:[a-f0-9]+-\d+\]\]/)?.[0] ?? '';
+      return index === 0
+        ? read
+        : index === 1
+          ? file('The object dates from 1920 ' + token)
+          : doneCall('success', 'end', 'Saved.');
+    });
+    const { end } = await run([], evidenceLayer(), {
+      model: {
+        ref: { providerId: 'p', model: 'm' },
+        chat: model.chat(),
+        profile: resolveProfile({ kind: 'openai-compatible', modelName: 'm' }),
+        reasoning: 'none',
+      },
+      agentTool: async c => {
+        report = (c.input as { content: string }).content;
+        return { text: 'saved', isError: false };
+      },
+    });
+    expect(end.outcome).toBe('success');
+    expect(report).toContain('1920 [1]');
+    expect(report).toContain('The copper plate dates from 1920.');
+    expect(JSON.stringify(model.calls)).not.toContain('UNSELECTED');
+  });
+  it('cannot turn a discarded download into success', async () => {
+    const { end } = await run([file('notes'), doneCall('success', 'end')], new FakeLayer(), {
+      agentTool: async () => ({ text: 'discarded', isError: true }),
+    });
+    expect(end.outcome).toBe('partial');
+  });
+  it('a read without page metadata cannot verify another tab, and focused reads cannot verify an action', async () => {
+    const layer = evidenceLayer();
+    const { loop } = await run([doneCall('partial', 'end')], layer);
+    const debt = { toolCallId: 'x', tool: 'click', tabId: 2, rev: 3, label: 'edit', state: 'open' as const };
+    expect(clearsDebt('read', ok('read'), debt, 1)).toBe(false);
+    expect(clearsDebt('read', ok('read'), debt)).toBe(false);
+    expect(clearsDebt('read', ok('read'), debt, 2)).toBe(true);
+    const restored = await run([read, doneCall('partial', 'result')], layer, {
+      restore: { debt: [{ ...debt, tabId: 1 }], guards: loop.guards.state },
+    });
+    expect(restored.loop.debt).toHaveLength(1);
+  });
 });

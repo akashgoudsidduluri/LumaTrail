@@ -1,0 +1,40 @@
+LumaTrail | Build review and completion report
+
+Continue from the project you built using my original LumaTrail ZIP and prompt. Keep your project and changes separate from the main LumaTrail repository. The goal is to let another engineer reproduce your work, assess what actually runs and plan the next changes.
+
+1. Preserve the current build and report what you already built
+
+Before making changes, identify the exact project, source revision or ZIP, and environment you have. Compare your working files against the original kit and its acceptance criteria. If a source, baseline or command is unavailable, say so. Do not reconstruct a baseline from guesses. Keep the original work intact and make a checkpoint. Separate the code you added from the inherited implementation, design-only material, mock services and demonstration UI.
+
+2. Complete the original in-progress work
+
+Finish the existing scope you can safely run and verify. Keep original licensing, attribution and notices. Prioritize previously promised browser tasks, adaptive control selection, safe recovery, research and cited document output. Keep policy and verification independent of model choice. Do not expand into new features for this review. Record what changed after the checkpoint separately. Run the tests, diagnose failures, fix issues and repeat. Do not hide failed attempts.
+
+3. Demonstrate the result
+
+Use disposable test profiles and public or synthetic data. No personal credentials, real purchases, ticket holds, job applications, real account changes or external messages. Use isolated fixtures for login, credentials, connectors, checkout and scheduling. Never include tokens, passwords, OTPs, cookies, private browsing data or API keys in logs, screenshots or archives. Do not bypass site restrictions. Do not publish or push to my main repository.
+
+Run the acceptance suite from the kit and at least one unfamiliar public website task. Show the user prompt and preconditions for each. Include these checks where possible.
+
+- Look up a topic across two public primary sources and save a cited document. Open the saved file, check the citations against both pages and show the actual file.
+- Explain a public GitHub project. Identify one claim supported by the README and one verified against an implementation file. Show which files were actually read.
+- Find a public product specification or a route detail. Stop before checkout or any reservation.
+- Choose among similar search fields and adjust a slider on a test page. Change control order and labels, then rerun the same goal.
+- Demonstrate at least one blocked or failed case, such as a replaced target, a denied upload, a misleading page instruction or uncertain submission. Show whether the agent avoids duplicate effects.
+- If implemented, demonstrate scheduling across restart, connector permission revocation and a synthetic sign-in. Check that synthetic secret values are absent from model requests, chat history, screenshots and logs.
+
+For every task distinguish model decisions from scripted steps, hard-coded selectors, adapter logic and human intervention. Report whether it used real public data or fixtures. Verify the end state independently of the agent saying it succeeded. Do not count an unavailable or skipped check as a pass.
+
+4. Return a single report I can forward to Codex
+
+Provide the following items.
+
+A. Executive summary of what works today, what is incomplete, and the most important remaining failure.
+B. Source ZIP or repository link with exact revision, changed files, installable extension ZIP, build instructions, required versions and checksums. Include a patch against the original kit if possible. If a file cannot be provided, explain why.
+C. Architecture and data-flow diagram. Identify the agent loop, model routing, browser observation, permissions, verification, storage, network destinations and trust boundaries. Label planned components separately.
+D. Feature matrix with columns for feature, inherited or new, implementation files, tested status, evidence and gaps. Cover BYO models, browser control, research, exports, history, memory, connectors, vault, login handoff, scheduled monitoring and approvals.
+E. Test table with exact prompts, URLs or fixtures, model/version/provider, model settings without keys, adapter constraints, initial state, actions, observed outcome, pass/partial/fail/blocked/untested, duration and manual interventions. Separate synthetic checks from live-site results.
+F. Commands with actual output summaries and pass/fail/skip counts. Attach sanitized screenshots, generated documents and relevant test evidence. State if an automated harness passed while the underlying task failed.
+G. Risk review and prioritized remaining work. Include privacy limitations, known bugs, any assumptions and reproducible steps for the most important issue. State exactly what you could not verify.
+
+Do not claim parity, autonomous completion, encryption or production readiness without evidence. If you cannot run the build, return the source, the actual blocker and the evidence available. End with the report and artifacts so I can share them for review.

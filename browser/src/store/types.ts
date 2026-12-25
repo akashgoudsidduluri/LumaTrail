@@ -185,6 +185,10 @@ export interface QueuedMessage {
 export interface GuardState {
   /** Preserve the read-only lock on resume when delivery is unknown. */
   uncertain?: boolean;
+  /** A focused research answer needs citations. The excerpts themselves stay in the current loop. */
+  needsEvidence?: boolean;
+  /** A failed save cannot be reported as a successful run. */
+  saveIncomplete?: boolean;
   /** Recent calls as "tool args → outcome" signatures, newest last. */
   recent: string[];
   /** Effect-less actions per target. */

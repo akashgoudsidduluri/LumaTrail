@@ -76,7 +76,11 @@ function toolGuide(tools: string[]): string {
   const lines = ['## Tools', '', `You have: ${tools.join(', ')}.`];
   if (has('find'))
     lines.push('- find locates elements by role, name or text in the latest observation, without a full outline.');
-  if (has('read')) lines.push('- read returns a page or an element as Markdown, for reading text.');
+  if (has('read'))
+    lines.push(
+      '- read returns page or element text. For research or a sourced report, use read with focus set to a few distinctive keywords. This selects plain-text excerpts locally. Look for missing facts, open primary sources and change terms as needed. A search snippet is a lead. Do not assume the first result is sufficient.',
+      '- After focused reads, put exact [[cite:…]] tokens from this run beside supported claims in done.summary and any saved .md or .txt report. The extension adds source excerpts. Never invent tokens. Check that each excerpt supports your claim. If evidence is missing, report partial. Verify the save result before claiming a file was saved.',
+    );
   if (has('fill_form')) lines.push('- fill_form sets several fields in order and can activate a submit control.');
   if (has('ask_user'))
     lines.push(

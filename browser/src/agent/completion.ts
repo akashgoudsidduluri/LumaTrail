@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Verification debt: the agent must not claim success for an action whose outcome it has not seen. An action's result
 // normally shows the page after it (observe: 'diff'), so debt arises only when the result does not show what the action
 // did, and only evidence about the tab afterwards clears it.
@@ -35,16 +36,17 @@ export function debtLabel(tool: string, result: Result | undefined, tabId: numbe
 }
 
 /** Whether a later result on the tab is evidence of its state after the action. */
-export function clearsDebt(tool: string, result: Result, item: DebtEntry): boolean {
-  if (!result.ok || result.pageError) return false;
+export function clearsDebt(tool: string, result: Result, item: DebtEntry, observedTab?: number): boolean {
+  if (!result.ok || result.pageError || result.pending?.length) return false;
   const page = result.page;
+  if ((page?.tabId ?? observedTab) !== item.tabId || item.tabId < 0) return false;
   if (['snapshot', 'find', 'read', 'screenshot'].includes(tool)) {
     // A read of the same tab that succeeds takes a new capture after any dispatched action.
-    return (page?.tabId ?? item.tabId) === item.tabId;
+    return true;
   }
   if (tool === 'wait') {
     const met = (result.data as { met?: string } | undefined)?.met;
-    if (met && met !== 'time') return (page?.tabId ?? item.tabId) === item.tabId;
+    if (met && met !== 'time') return true;
   }
   if (
     page &&

@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // The agent's tools: the layer's catalogue as it is, plus the agent's own. One list for every model; `screenshot` is
 // offered to vision models only, and page script, devtools and uploads from a path are not in the list at all.
 import { argsJsonSchema, isReadOnly, TOOL_SPECS } from '@src/browser-control';
@@ -66,7 +67,7 @@ function withAttachmentIds(schema: unknown): unknown {
   };
 }
 
-function schemaWithout(schema: unknown, hidden: string[]): unknown {
+function agentSchema(schema: unknown, name: string, hidden: string[]): unknown {
   const s = { ...(schema as Record<string, unknown>) };
   delete s.$schema;
   if (s.properties && typeof s.properties === 'object') {
@@ -74,6 +75,18 @@ function schemaWithout(schema: unknown, hidden: string[]): unknown {
     for (const h of hidden) delete props[h];
     s.properties = props;
     if (Array.isArray(s.required)) s.required = (s.required as string[]).filter(r => !hidden.includes(r));
+  }
+  if (s.properties && typeof s.properties === 'object' && name === 'read') {
+    s.properties = {
+      ...s.properties,
+      focus: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 180,
+        description:
+          'Research keywords. Rank plain-text excerpts on device and issue citation tokens for done and reports. Omit for ordinary reading.',
+      },
+    };
   }
   return s;
 }
@@ -107,7 +120,7 @@ export function allTools(agentTools: AgentTool[] = []): AgentTool[] {
         required: spec.name === 'snapshot',
         description: spec.description,
         parameters: ((p: unknown) => (spec.name === 'upload' ? withAttachmentIds(p) : p))(
-          schemaWithout(argsJsonSchema(spec), [...HIDDEN['*'], ...(HIDDEN[spec.name] ?? [])]),
+          agentSchema(argsJsonSchema(spec), spec.name, [...HIDDEN['*'], ...(HIDDEN[spec.name] ?? [])]),
         ),
       }) satisfies AgentTool,
   );

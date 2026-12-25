@@ -18,6 +18,7 @@ import { clearsDebt, createsDebt, debtLabel, refusal, unverifiedLines } from './
 import type { DebtEntry } from './completion';
 import { reassess, uncertainDelivery } from './adapt';
 import { Guards } from './guards';
+import { Evidence, NEED_CITATION } from './evidence';
 import { contextThreshold, elisionChunk, hardLimit, planElision } from './elision';
 import { runCompaction, runShorten } from './compaction';
 import { attachmentBytes, attachmentParts, readAttachment } from './attachments';
@@ -181,6 +182,7 @@ export class AgentLoop {
   /** Some page action reached the page in this run: a plain-text ending then needs done. */
   #mutated = false;
 
+  readonly #evidence = new Evidence();
   #plainEndings = 0;
   #doneRefusals = 0;
   /** The session's current tab, as the header last read it. */
@@ -676,8 +678,11 @@ export class AgentLoop {
     const r = outcome.result;
     const tool = outcome.call.toolName;
     const args = (outcome.call.input ?? {}) as Record<string, unknown>;
-    const tabId = r?.page?.tabId ?? (args.tabId as number | undefined) ?? this.#activeTab ?? -1;
-    if (r) this.#debt = this.#debt.filter(d => d.state !== 'open' || !clearsDebt(tool, r, d));
+    const sourceTab = tool === 'read' ? (r?.data as { tabId?: number } | undefined)?.tabId : undefined;
+    const tabId = r?.page?.tabId ?? sourceTab ?? (args.tabId as number | undefined) ?? this.#activeTab ?? -1;
+    // A keyword match may omit the actual outcome of an earlier action.
+    if (r && !(tool === 'read' && args.focus !== undefined))
+      this.#debt = this.#debt.filter(d => d.state !== 'open' || !clearsDebt(tool, r, d, tabId));
     if (PAGE_ACTIONS.has(tool) && r && (r.ok ? r.receipt?.dispatched !== false : r.error?.delivered !== false)) {
       this.#mutated = true;
     }
@@ -711,6 +716,23 @@ export class AgentLoop {
       const reason = 'An earlier action had uncertain delivery. Verify its outcome before continuing.';
       return { call, kind, text: reason, isError: true, done: { outcome: 'partial', summary: reason } };
     }
+    if (outcomeArg === 'success' && this.guards.state.saveIncomplete) {
+      const reason = 'A file save did not complete. Check Downloads before trying again.';
+      return { call, kind, text: reason, isError: true, done: { outcome: 'partial', summary: reason } };
+    }
+    const rendered = this.#evidence.render(summary, outcomeArg === 'success' && this.guards.state.needsEvidence);
+    if ('error' in rendered) {
+      if (++this.#doneRefusals >= 2)
+        return {
+          call,
+          kind,
+          text: rendered.error,
+          isError: true,
+          done: { outcome: 'partial', summary: 'The answer could not be tied to a source excerpt from this run.' },
+        };
+      return { call, kind, text: rendered.error, isError: true };
+    }
+    summary = rendered.text;
     await this.#retireLostTabs();
     const open = this.#debt.filter(d => d.state === 'open');
     if (outcomeArg === 'success' && open.length) {
@@ -754,14 +776,25 @@ export class AgentLoop {
     }
     if (this.#guardStop) return this.salvage(this.#guardStop.reason, `guard_${this.#guardStop.guard}`);
     if (!reply.toolCalls.length) {
-      if (!this.#mutated && !this.guards.state.uncertain)
+      if (
+        !this.#mutated &&
+        !this.guards.state.uncertain &&
+        !this.guards.state.needsEvidence &&
+        !this.guards.state.saveIncomplete
+      )
         return { status: 'done', outcome: 'success', usage: this.#usage, turns: this.#turns };
       // Plain text after a mutation: one note, then partial.
       this.#plainEndings++;
       if (this.#plainEndings >= 2) {
         return { status: 'done', outcome: 'partial', usage: this.#usage, turns: this.#turns };
       }
-      await this.writer.appNote('you acted on a page in this run; finish with `done` and an honest outcome.');
+      await this.writer.appNote(
+        this.guards.state.saveIncomplete
+          ? 'A file was not saved. Report partial and do not retry a declined save.'
+          : this.guards.state.needsEvidence
+            ? NEED_CITATION
+            : 'you acted on a page in this run; finish with `done` and an honest outcome.',
+      );
       return null;
     }
     if (this.#turns >= this.options.turnCap) return this.salvage('the run reached its turn limit.', 'cap');
@@ -794,7 +827,13 @@ export class AgentLoop {
     const args = (call.input ?? {}) as Record<string, unknown>;
     const outcome: 'partial' | 'failed' = args.outcome === 'failed' ? 'failed' : 'partial';
     const lost = unverifiedLines(this.#debt);
-    const summary = [String(args.summary ?? ''), ...lost.map(l => `- ${l}`)].filter(Boolean).join('\n\n');
+    const rendered = this.#evidence.render(String(args.summary ?? ''));
+    const summary = [
+      'error' in rendered ? 'Source references could not be confirmed.' : rendered.text,
+      ...lost.map(l => `- ${l}`),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
     if (cause === 'cap') return { ...failedEnd, summary };
     return {
       status: outcome === 'failed' ? 'failed' : 'done',
@@ -1107,6 +1146,10 @@ export class AgentLoop {
     let outcome: CallOutcome;
     if (call.toolName === 'done') {
       outcome = await this.#judgeDone(call, kind, args);
+    } else if (call.toolName === 'read' && args.focus !== undefined) {
+      this.guards.state.needsEvidence = true;
+      const result = await this.#evidence.read(this.options.layer, args, signal);
+      outcome = { call, kind, text: result.text, isError: !result.ok, result };
     } else if (call.toolName === 'upload') {
       // The model names attached files by id; the wrapper turns them into bytes for the layer.
       const { attachmentIds, ...rest } = args;
@@ -1128,9 +1171,31 @@ export class AgentLoop {
       });
       outcome = { call, kind, text: r.text, isError: r.isError };
     } else if (this.options.tools.find(t => t.name === call.toolName)?.source === 'agent') {
+      let request = call;
+      let cited = false;
+      if (call.toolName === 'save_file' && typeof args.content === 'string') {
+        const report = args.mimeType === 'text/plain' || args.mimeType === 'text/markdown';
+        const rendered = this.#evidence.render(args.content, report && this.guards.state.needsEvidence);
+        if ('error' in rendered || (rendered.cited && !report)) {
+          this.guards.state.saveIncomplete = true;
+          return this.afterToolCall({
+            call,
+            kind,
+            text:
+              'error (nothing saved). ' + ('error' in rendered ? rendered.error : 'Use .txt or .md for cited reports.'),
+            isError: true,
+          });
+        }
+        cited = rendered.cited;
+        if (cited) request = { ...call, input: { ...args, content: rendered.text } };
+      }
       const r = this.options.agentTool
-        ? await this.options.agentTool(call, signal)
+        ? await this.options.agentTool(request, signal)
         : { text: `error: ${call.toolName} is not available.`, isError: true };
+      if (call.toolName === 'save_file') {
+        this.guards.state.saveIncomplete = r.isError;
+        if (cited && !r.isError) this.guards.state.needsEvidence = false;
+      }
       outcome = { call, kind, text: r.text, isError: r.isError };
     } else {
       // Mutations return their diff; the model never sets `observe`.

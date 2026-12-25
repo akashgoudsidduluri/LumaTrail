@@ -1,4 +1,5 @@
 // Independent mechanical test. The goal-only planner evaluation is in eval-tasks.ts.
+import { Evidence } from '@src/agent/evidence';
 import { capture, findMatches } from '@src/reader/core';
 import { FIXTURE_ORIGIN } from '../fixtures-config';
 import { evaluate } from '../checks/helpers';
@@ -120,6 +121,37 @@ defineScenario({
         lines.includes('Table 3 / row 2') &&
         !lines.includes('unsupported') &&
         data.rows.every(r => r.table === 3),
+    );
+  },
+});
+
+defineScenario({
+  id: 'D-lumatrail-evidence',
+  set: 'D',
+  title: 'Find a passage beyond the first tool window and cite it',
+  covers: 'Real Chrome capture, bounded excerpts, source binding and untrusted content markers.',
+  async run(ctx) {
+    const tab = await ctx.open(FIXTURE_ORIGIN + '/focused-read.html?private-query=OMIT-ME');
+    const evidence = new Evidence();
+    const r = await evidence.read(
+      { call: ctx.call.bind(ctx), wrap: (text, source) => ctx.session.wrap(text, source) },
+      { tabId: tab, focus: 'Wheelchair access' },
+      new AbortController().signal,
+    );
+    const id = r.text.match(/\[\[cite:[^\]]+\]\]/)?.[0] ?? '';
+    const rendered = evidence.render(id, true);
+    const text = 'error' in rendered ? rendered.error : rendered.text;
+    const offset = Number(r.text.match(/· offset (\d+)/)?.[1]);
+    return outcome(
+      'Only the requested passage, cited beyond 8000 characters',
+      JSON.stringify({ ok: r.ok, offset, text }),
+      r.ok &&
+        offset > 8000 &&
+        r.text.length < 2000 &&
+        r.text.includes('<<<page-content ') &&
+        text.includes('southern lift') &&
+        text.includes('tab ' + tab + ' ·') &&
+        !/OMIT-ME|OTHER-PASSAGE-ONLY|HIDDEN-CANARY/.test(JSON.stringify([r, text])),
     );
   },
 });

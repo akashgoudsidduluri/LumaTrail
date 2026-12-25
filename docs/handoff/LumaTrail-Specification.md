@@ -1,6 +1,6 @@
 # LumaTrail • Architecture specification 2.3
 
-**Implementation target.** The source archive contains LumaTrail 0.3.2. This document describes the target architecture, including future capabilities. The interactive document is an offline simulation. A capability is releasable only when its verification gate passes.
+**Implementation target.** The source archive contains LumaTrail 0.4.0. This document describes the target architecture, including future capabilities. The interactive document is an offline simulation. A capability is releasable only when its verification gate passes.
 
 ## 1. Product boundaries
 

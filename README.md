@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.3.2 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.4.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -45,7 +45,13 @@ Full build output is in `browser/dist`, Reader in `browser/.output/reader`, ZIPs
 
 To run browser tests, install Chrome for Testing with `cd browser && corepack pnpm install-chrome` in a separate shell, then run `bash scripts/check-browser.sh` from the root. Autorun creates a disposable profile and synthetic services. Keep its builds out of personal profiles. The test harness enables additional permissions. Raw local reports can contain screenshots and stay outside Git.
 
+## Research with citations
+
+In the full agent, open a public reference page and ask “Use a focused read to explain the key distinction on this page. Cite the supporting passage and save a short Markdown report.” The extension checks the references it issues and appends the selected excerpts. Review the claims against those excerpts before relying on them. [Architecture and limits](docs/Focused-research.md)
+
 ## Latest checks
+
+Version 0.4.0 passed 972 unit tests with six skips and all 18 selected Chrome scenarios. An assisted public documentation test produced a cited Markdown file. [Test details](docs/Focused-research.md#verification)
 
 [Public website checks](docs/Live-check.md) cover GitHub, Python documentation, a product page, a rail route and a movie listing. Version 0.3.2 adds card labels and flags partial reads.
 

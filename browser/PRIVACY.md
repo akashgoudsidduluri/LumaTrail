@@ -1,6 +1,6 @@
 # LumaTrail privacy notes
 
-LumaTrail 0.3.2 · See NOTICE.txt in the extension package for source attribution.
+LumaTrail 0.4.0 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 
@@ -24,6 +24,11 @@ identify every custom login, hidden string, medical detail or other sensitive pa
 Do not use this development build on private accounts.
 
 ## Agent
+
+Focused reads rank masked text in memory. The selected excerpts enter tool history and can
+reach the configured provider. A citation adds a quoted excerpt and the containing page
+origin to the answer or text report. Other tools, browser headers and the excerpts themselves
+can include private details and URLs. Use only public pages in a separate profile.
 
 Use a clean, separate Chrome profile with public or synthetic data. This extension requests
 debugger and broad host permissions. It can observe and change sites. Ask is the default.

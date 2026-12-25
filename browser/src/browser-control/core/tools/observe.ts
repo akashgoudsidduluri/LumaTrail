@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // The read-only tools: snapshot, find, read, screenshot. Observation is read-only.
 import { LayerError } from '../../protocol/errors';
 import type { FindArgs, ReadArgs, ScreenshotArgs, SnapshotArgs } from '../../protocol/schemas';
@@ -198,7 +199,9 @@ export async function find(ctx: ToolContext, args: FindArgs): Promise<ToolOutcom
 export async function read(
   ctx: ToolContext,
   args: ReadArgs,
-): Promise<ToolOutcome<{ content: string; offset: number; remaining: number }>> {
+): Promise<
+  ToolOutcome<{ content: string; offset: number; remaining: number; origin: string; tabId: number; partial: boolean }>
+> {
   const tab = ctx.tab();
   const observation = await recentObservation(ctx);
   let roots = observation.tree;
@@ -213,7 +216,14 @@ export async function read(
   const { text, remaining } = sliceContent(content, offset, args.maxChars ?? 20_000);
   const notices = remaining ? [`… ${remaining} more characters; continue with offset ${offset + text.length}.`] : [];
   return {
-    data: { content: text, offset, remaining },
+    data: {
+      content: text,
+      offset,
+      remaining,
+      tabId: tab.tabId,
+      origin: URL.canParse(observation.url) ? new URL(observation.url).origin : '',
+      partial: observation.status === 'partial',
+    },
     lines: [`read · tab ${tab.tabId} · ${quote(observation.title)} · ${text.length} characters`],
     pageText: text,
     notices,
