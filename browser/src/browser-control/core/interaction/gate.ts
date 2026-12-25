@@ -183,7 +183,14 @@ export async function confirmGate(ctx: ToolContext, input: GateInput): Promise<G
       throw new LayerError(
         'USER_STEP',
         `${input.description} is a secret field (a password, a card number, a security code or a one-time code). Typing into it is the user's step: nothing was sent.`,
-        { details: { reason: 'secret', target: input.description, site: siteOf(url) } satisfies UserStepDetails },
+        {
+          details: {
+            reason: 'secret',
+            origin: URL.canParse(url) ? new URL(url).origin : '',
+            target: input.description,
+            site: siteOf(url),
+          } satisfies UserStepDetails,
+        },
       );
     }
   }

@@ -50,6 +50,7 @@ export interface ActionReceipt {
  * `hasBrowserHandler` says, for a page's prompt dialog, whether Chrome can show the dialog to the user.
  */
 export interface UserStepDetails {
+  origin?: string;
   reason: 'pay' | 'grant' | 'secret' | 'prompt';
   target: string;
   site: string;

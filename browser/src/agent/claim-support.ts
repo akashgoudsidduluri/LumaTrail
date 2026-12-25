@@ -16,4 +16,5 @@ export function missingSupport(text: string, sources: string[]): string | undefi
   for (const hit of quotes)
     if (!sources.some(s => normalize(s).includes(hit[1] ?? hit[2])))
       return 'A quotation is missing from its cited passage.';
+  return undefined;
 }

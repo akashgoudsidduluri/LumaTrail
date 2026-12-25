@@ -9,3 +9,7 @@ transport settings, telemetry suppression, production entry points, documentatio
 test fixtures and checks. The LumaTrail icon, local reader and lookup benchmark were
 added for this project. The reader-only build contains a subset of these files.
 Source and change history: https://github.com/akashgoudsidduluri/LumaTrail
+
+Sign-in masking and coverage reporting adapted from the Apache-2.0 LumaTrail continuation.
+LumaTrail
+Copyright 2026 Akash Goud Sidduluri

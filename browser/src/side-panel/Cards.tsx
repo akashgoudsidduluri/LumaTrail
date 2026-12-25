@@ -174,6 +174,12 @@ function HandoverCard({ prompt, answer }: { prompt: OpenPrompt; answer: (a: unkn
   return (
     <Frame title={`${t('card.handover.title')} · ${t(STEP_KINDS[reason] ?? 'card.kind.pay')}`} tone="yours">
       <Line>{t(STEP_LINES[reason] ?? 'card.handover.pay', { site })}</Line>
+      {reason === 'secret' && (
+        <Line>
+          Check the address bar and use your browser password manager directly on the site. Keep passwords and codes out
+          of chat. Returning on a different origin ends this run.
+        </Line>
+      )}
       <Line muted>{t('card.handover.then')}</Line>
       {d.restarted ? <Line muted>{t('card.handover.restarted')}</Line> : null}
       {reason === 'prompt' && d.hasBrowserHandler === false ? <Line muted>{t('card.handover.noDialog')}</Line> : null}

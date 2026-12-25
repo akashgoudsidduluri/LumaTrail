@@ -1,3 +1,4 @@
+import { LockedLogins } from './LockedLogins';
 // Settings → Memory: what the agent keeps across conversations. In the first release that is the custom instructions
 // the user writes; saved memory that the agent writes is for later.
 import { useEffect, useRef, useState } from 'react';
@@ -58,6 +59,7 @@ export function MemorySection() {
     <div className="flex flex-col gap-6">
       <h2 className="sr-only">{t('settings.nav.memory')}</h2>
       <CustomInstructions />
+      <LockedLogins />
     </div>
   );
 }

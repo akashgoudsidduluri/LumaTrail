@@ -246,6 +246,45 @@ export class RunManager {
     return {
       handover: async (request, signal) => {
         const details: UserStepDetails = request.details;
+        if (details.reason === 'secret') {
+          const id = request.tabId;
+          const origin = details.origin;
+          const unchanged = async () => {
+            const tab = await chrome.tabs.get(id).catch(() => null);
+            return (
+              !!origin?.startsWith('https://') &&
+              !!tab?.url &&
+              !tab.pendingUrl &&
+              URL.canParse(tab.url) &&
+              new URL(tab.url).origin === origin &&
+              (await this.scope.tabsOf(conversationId)).includes(id) &&
+              !signal.aborted
+            );
+          };
+          let resumed = false;
+          try {
+            await session.unshareTab(id);
+            if (!(await unchanged())) return 'cancelled';
+            const reply = await this.broker.open<string>(
+              conversationId,
+              'handover',
+              { ...details, site: origin, tabId: id },
+              signal,
+              { tabId: id },
+            );
+            if (reply !== 'given-back' || !(await unchanged())) return 'cancelled';
+            await session.share(id);
+            if (!(await unchanged())) {
+              await session.unshareTab(id);
+              return 'cancelled';
+            }
+            session.setActive(id);
+            resumed = true;
+            return 'given-back';
+          } finally {
+            if (!resumed) this.#stop(conversationId);
+          }
+        }
         // While the user holds the tab, a file chooser they open is Chrome's own dialog.
         await session.controller.setFileChooserInterception(request.tabId, false);
         try {
@@ -407,6 +446,12 @@ export class RunManager {
     }
     if (prompt.kind === 'handover') {
       const details = (request.details ?? {}) as Record<string, unknown>;
+      if (details.reason === 'secret') {
+        const note = 'Private step interrupted. Check the page and start a new run when ready.';
+        await writer.toolResult(toolCallId, toolName, note, true);
+        await this.#setStatus({ ...record, pendingPrompt: undefined }, 'interrupted', note);
+        return;
+      }
       const answer = await this.broker.open<string>(
         conversationId,
         'handover',
@@ -752,6 +797,7 @@ export class RunManager {
       await deleteOldChats();
       await chrome.storage.local.remove([
         'nb.settings',
+        'lt.locked',
         'nb.providers',
         'nb.keys',
         'nb.siteRules',
