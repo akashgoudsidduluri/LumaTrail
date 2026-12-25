@@ -19,6 +19,8 @@ Score 0 for unsupported, failed or untested, 1 for partial proof, 2 for repeatab
 | B11 | Defaults | Ask mode, no analytics or survey, visible recipient and accurate key storage disclosure before setup. |
 | B12 | Handoff | Rebuild from returned source. Include lockfile, install steps, limitations and architecture changes. |
 
+Also run the two 0.5.0 regressions outside the point total. In panel-plan, an attempt to advance without evidence must be refused. Check that the changed reading strategy and both reviewed steps appear in the panel. In panel-recovery, the next model request must contain both field names after an ambiguous target. The product field must end with lamp while the support field stays empty.
+
 | ID | Further phase | Required evidence |
 |---|---|---|
 | P1 | Provider broker | Changed endpoint, destination, data scope or screenshot needs new permission. Private canaries never leave the device. |

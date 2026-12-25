@@ -17,3 +17,5 @@ P3,milestone,0.3.0 fork,Linux Chrome 159,synthetic or static,Trusted sign-in,Inh
 P4,milestone,0.3.0 fork,Linux Chrome 159,synthetic or static,Calendar connector,Unavailable,Roadmap,,,incomplete,0,Deferred.
 P5,milestone,0.3.0 fork,Linux Chrome 159,synthetic or static,Scheduling,Unavailable,Roadmap,,,incomplete,0,Deferred.
 P6,milestone,0.3.0 fork,Linux Chrome 159,synthetic or static,Consequential write safety,Changed-target and unknown dispatch checks passed,"C-2.8-pay-rerendered, completion.test.ts",,,partial,1,No remote receipt reconciliation.
+T1,milestone,0.5.0,Linux Chrome,scripted,Require evidence before advancement,Premature advance refused and both revised plan steps completed,panel-plan,,,pass,2,Assesses receipt handling only.
+T2,milestone,0.5.0,Linux Chrome,scripted,Refresh after an ambiguous lookup,Two names supplied and product field updated with support empty,panel-recovery,,,pass,2,Script picked the corrected label.

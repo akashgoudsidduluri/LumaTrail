@@ -1,6 +1,8 @@
 # LumaTrail • Architecture specification 2.3
 
-**Implementation target.** The source archive contains LumaTrail 0.4.0. This document describes the target architecture, including future capabilities. The interactive document is an offline simulation. A capability is releasable only when its verification gate passes.
+**Implementation target.** The source archive contains LumaTrail 0.5.0. This document describes the target architecture, including future capabilities. The interactive document is an offline simulation. A capability is releasable only when its verification gate passes.
+
+**Implemented in 0.5.0.** One model can publish a plan of up to eight steps. A checkpoint requires tool evidence before the model can advance it. The tool receipt establishes the kind of result and optional tab match. It cannot verify the model’s interpretation. A failed target lookup can trigger a bounded read of the same URL. No automatic replay follows. See docs/Task-planning.md in the source for the protocol and its limits.
 
 ## 1. Product boundaries
 

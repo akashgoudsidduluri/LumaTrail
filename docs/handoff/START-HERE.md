@@ -1,4 +1,4 @@
-# LumaTrail 0.4.0 · Development handoff
+# LumaTrail 0.5.0 · Development handoff
 
 Upload LumaTrail-Muse-Kit.zip and use LumaTrail-Muse-Prompt.txt. The kit includes the current source, two local test pages, the target architecture, a blank scorecard and the acceptance tests. All sample content is fictional. The design document illustrates intended decisions. Check the source and test records to see what works today.
 
@@ -25,6 +25,10 @@ bash scripts/check-browser.sh
 ```
 
 Run the temporary fixture service only from a directory containing the test pages. See ACCEPTANCE.md for manual tasks. Never load an autorun test extension into a personal browser profile. Keep raw screenshots and tool traces private.
+
+## Changes in 0.5.0
+
+Run `corepack pnpm autorun panel-plan,panel-recovery --timeout 90` from the extracted source's browser directory for a short scripted check. Both checks also run in the standard Chrome suite. See project/docs/Task-planning.md for the exact evidence rules. The public documentation check is separate and opt-in.
 
 ## What to preserve and improve
 

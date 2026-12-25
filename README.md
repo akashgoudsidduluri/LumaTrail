@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.4.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.5.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -45,11 +45,19 @@ Full build output is in `browser/dist`, Reader in `browser/.output/reader`, ZIPs
 
 To run browser tests, install Chrome for Testing with `cd browser && corepack pnpm install-chrome` in a separate shell, then run `bash scripts/check-browser.sh` from the root. Autorun creates a disposable profile and synthetic services. Keep its builds out of personal profiles. The test harness enables additional permissions. Raw local reports can contain screenshots and stay outside Git.
 
+## Follow a task across pages
+
+Ask “Show a plan, compare these two public reference pages and save a Markdown summary.” When your model starts a plan, the panel shows the current goal, completed steps and changes in approach. Each step needs a matching tool result and a later review. The model decides whether the result answers the question.
+
+When a control moves or a description matches several fields, the agent can refresh nearby controls up to twice per run. It preserves the original error and leaves the next choice to the model. A closed tab with an outstanding check leads to a partial result. [Task planning, recovery and limits](docs/Task-planning.md)
+
 ## Research with citations
 
 In the full agent, open a public reference page and ask “Use a focused read to explain the key distinction on this page. Cite the supporting passage and save a short Markdown report.” The extension checks the references it issues and appends the selected excerpts. Review the claims against those excerpts before relying on them. [Architecture and limits](docs/Focused-research.md)
 
 ## Latest checks
+
+[Version 0.5.0](docs/test-results-0.5.0.json) passed 982 unit tests with six live-provider checks skipped, 18 selected Chrome scenarios and 19 extension checks. Both production ZIPs matched on a repeat build. The public Python documentation check verified a live citation with a scripted plan. Separately, a constrained local model chose the correct search field in four synthetic trials. [How to repeat the checks](docs/Task-planning.md)
 
 Version 0.4.0 passed 972 unit tests with six skips and all 18 selected Chrome scenarios. An assisted public documentation test produced a cited Markdown file. [Test details](docs/Focused-research.md#verification)
 

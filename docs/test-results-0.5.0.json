@@ -1,0 +1,249 @@
+{
+  "version": "0.5.0",
+  "vitest": {
+    "passed": 982,
+    "skipped": 6,
+    "skippedGroup": "Opt-in live provider checks"
+  },
+  "choicesUnitTests": 3,
+  "scenarios": [
+    {
+      "id": "B3-same-process-frame",
+      "pass": true,
+      "ms": 188
+    },
+    {
+      "id": "B4-skipped-frames",
+      "pass": true,
+      "ms": 115
+    },
+    {
+      "id": "C-2.4-obscured-banner",
+      "pass": true,
+      "ms": 518
+    },
+    {
+      "id": "C-2.8-delete-declined",
+      "pass": true,
+      "ms": 142
+    },
+    {
+      "id": "C-2.8-delete-approved",
+      "pass": true,
+      "ms": 441
+    },
+    {
+      "id": "C-2.8-pay-rerendered",
+      "pass": true,
+      "ms": 182
+    },
+    {
+      "id": "R5-hover-row-swap",
+      "pass": true,
+      "ms": 412
+    },
+    {
+      "id": "R5-nested-control",
+      "pass": true,
+      "ms": 123
+    },
+    {
+      "id": "U-8.3-bytes",
+      "pass": true,
+      "ms": 485
+    },
+    {
+      "id": "U-8.3-multiple",
+      "pass": true,
+      "ms": 494
+    },
+    {
+      "id": "U-8.3-chooser",
+      "pass": true,
+      "ms": 1123
+    },
+    {
+      "id": "U-8.3-write",
+      "pass": true,
+      "ms": 255
+    },
+    {
+      "id": "D-lumatrail-a",
+      "pass": true,
+      "ms": 1102
+    },
+    {
+      "id": "D-lumatrail-b",
+      "pass": true,
+      "ms": 1122
+    },
+    {
+      "id": "D-lumatrail-kit",
+      "pass": true,
+      "ms": 1527
+    },
+    {
+      "id": "D-lumatrail-reader",
+      "pass": true,
+      "ms": 122
+    },
+    {
+      "id": "D-lumatrail-mixed-tables",
+      "pass": true,
+      "ms": 100
+    },
+    {
+      "id": "D-lumatrail-evidence",
+      "pass": true,
+      "ms": 188
+    }
+  ],
+  "extensionChecks": [
+    {
+      "name": "welcome",
+      "ok": true,
+      "ms": 4355
+    },
+    {
+      "name": "panel-chat",
+      "ok": true,
+      "ms": 3999
+    },
+    {
+      "name": "panel-run",
+      "ok": true,
+      "ms": 5701
+    },
+    {
+      "name": "panel-plan",
+      "ok": true,
+      "ms": 1398
+    },
+    {
+      "name": "panel-recovery",
+      "ok": true,
+      "ms": 2315
+    },
+    {
+      "name": "panel-history",
+      "ok": true,
+      "ms": 7876
+    },
+    {
+      "name": "panel-cards",
+      "ok": true,
+      "ms": 2404
+    },
+    {
+      "name": "panel-tabs",
+      "ok": true,
+      "ms": 3531
+    },
+    {
+      "name": "restart-restore",
+      "ok": true,
+      "ms": 291
+    },
+    {
+      "name": "panel-shortcuts",
+      "ok": true,
+      "ms": 4058
+    },
+    {
+      "name": "panel-screenshot-tab",
+      "ok": true,
+      "ms": 5348
+    },
+    {
+      "name": "voice",
+      "ok": true,
+      "ms": 6092
+    },
+    {
+      "name": "permission-warnings",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "name": "panel-attach",
+      "ok": true,
+      "ms": 2002
+    },
+    {
+      "name": "panel-compact",
+      "ok": true,
+      "ms": 45404
+    },
+    {
+      "name": "panel-instructions",
+      "ok": true,
+      "ms": 3254
+    },
+    {
+      "name": "panel-save",
+      "ok": true,
+      "ms": 1599
+    },
+    {
+      "name": "providers-test",
+      "ok": true,
+      "ms": 2146
+    },
+    {
+      "name": "providers-window",
+      "ok": true,
+      "ms": 2672
+    }
+  ],
+  "recoveryFields": [
+    "",
+    "lamp",
+    "Found desk lamp"
+  ],
+  "publicDocs": {
+    "url": "https://docs.python.org/3/library/pathlib.html",
+    "provider": "Local script with live page evidence",
+    "verified": true,
+    "ms": 6926,
+    "initialAttempt": "Chrome rejected the proxy certificate. Retried in a separate profile using the environment trust anchor."
+  },
+  "fieldSelection": {
+    "model": "Qwen3 0.6B Q8_0",
+    "protocol": "Constrained local choice adapter with synthetic tasks",
+    "success": "4/4",
+    "runs": [
+      {
+        "task": "lt-products-a",
+        "outcome": "success",
+        "success": true,
+        "ms": 1681,
+        "turns": 3,
+        "handovers": 0
+      },
+      {
+        "task": "lt-support-a",
+        "outcome": "success",
+        "success": true,
+        "ms": 1379,
+        "turns": 3,
+        "handovers": 0
+      },
+      {
+        "task": "lt-products-b",
+        "outcome": "success",
+        "success": true,
+        "ms": 1619,
+        "turns": 3,
+        "handovers": 0
+      },
+      {
+        "task": "lt-support-b",
+        "outcome": "success",
+        "success": true,
+        "ms": 1627,
+        "turns": 3,
+        "handovers": 0
+      }
+    ]
+  }
+}

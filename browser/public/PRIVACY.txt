@@ -1,6 +1,6 @@
 # LumaTrail privacy notes
 
-LumaTrail 0.4.0 · See NOTICE.txt in the extension package for source attribution.
+LumaTrail 0.5.0 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 
@@ -24,6 +24,12 @@ identify every custom login, hidden string, medical detail or other sensitive pa
 Do not use this development build on private accounts.
 
 ## Agent
+
+Task plans include goals, approaches and progress in conversation history and model
+context. When a target cannot be resolved before input is dispatched, the agent can
+automatically read nearby controls again up to twice per run. A refresh checks the tab
+and URL and may send the text of controls to your configured provider. This feature
+does not request screenshots or repeat an edit.
 
 Focused reads rank masked text in memory. The selected excerpts enter tool history and can
 reach the configured provider. A citation adds a quoted excerpt and the containing page
