@@ -1,6 +1,8 @@
 # LumaTrail • Architecture specification 2.3
 
-**Implementation target.** The source archive contains LumaTrail 0.6.0. This document describes the target architecture, including future capabilities. The interactive document is an offline simulation. A capability is releasable only when its verification gate passes.
+**Implementation target.** The source archive contains LumaTrail 0.7.0. This document describes the target architecture, including future capabilities. The interactive document is an offline simulation. A capability is releasable only when its verification gate passes.
+
+**Implemented in 0.7.0.** Approval is bound to one model run and expires after 30 minutes. Declined new messages remain local. Unknown actions can lock the conversation across worker recovery. See docs/Consent-and-recovery.md. The final comparative study in docs/Real-world-evaluation.md is still pending.
 
 **Implemented in 0.6.0.** Web search is off until the user selects an engine. The model can search for public terms, use ranked live references and check the destination. New tabs get a bounded wait for redirects. The search setting does not restrict ordinary navigation. See docs/Web-discovery.md for live outcomes and limitations.
 

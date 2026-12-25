@@ -22,3 +22,5 @@ T2,milestone,0.5.0,Linux Chrome,scripted,Refresh after an ambiguous lookup,Two n
 W1,milestone,0.6.0,Linux Chrome 159,scripted,Deliver a public query and expose ranked links,Bing links returned,public-discovery,,,pass,2,Checks transport and references only.
 W2,milestone,0.6.0,Linux Chrome 159,Qwen3 0.6B with adapter,Answer from Bing results,Zero of three latest attempts verified,discovery-trials-0.6.0.json,,,incomplete,0,No suitable links.
 W3,milestone,0.6.0,Linux Chrome 159,Qwen3 0.6B with adapter,Infer a homepage and quote the answer,Two of six verified,discovery-trials-0.6.0.json,,,partial,1,The adapter supplies the tool sequence.
+G1,milestone,0.7.0,Linux Chrome 159,synthetic provider,Block declined and changed-endpoint requests,One authorized request without declined text,panel-consent,,,pass,2,Controlled provider only.
+G2,milestone,0.7.0,Linux Chrome 159,stored interruption,End review without retry,No new model requests or tool intents,restart-restore,,,pass,2,Seeded state only. Live termination still pending.

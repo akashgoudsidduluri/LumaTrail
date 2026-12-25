@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.6.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.7.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -13,7 +13,7 @@ LumaTrail 0.6.0 is a Chrome extension that uses your chosen model to work with w
 
 1. Download the ZIP for one build, extract it and open Chrome 125 or later in a separate profile. In `chrome://extensions`, enable Developer mode, click **Load unpacked** and choose the extracted folder containing `manifest.json`. Pin the extension. These are unsigned development builds.
 2. For the reader, open an ordinary web page and click its toolbar icon. In the agent you can select **Local reader** while idle. Enter a phrase such as `overdue`, then click **Read current tab**. Reader only searches selected text blocks, visible labels and simple HTML tables. The standalone version gives Chrome fewer permissions.
-3. For the agent, use **Settings → Providers**. Configure an endpoint and choose a tool-capable model. Examples include a local Ollama server or LM Studio. The fork also inherits OpenAI, Anthropic, Gemini, OpenRouter, Bedrock and OpenAI-compatible adapters. No model or API credits are bundled. A local endpoint can forward data elsewhere. Check the recipient shown above the chat and keep **Ask** enabled.
+3. For the agent, use **Settings → Providers**. Configure an endpoint and choose a tool-capable model. Examples include a local Ollama server or LM Studio. The fork also inherits OpenAI, Anthropic, Gemini, OpenRouter, Bedrock and OpenAI-compatible adapters. No model or API credits are bundled. A local endpoint can forward data elsewhere. Keep **Ask** enabled. Review the model and data categories before allowing each run. The grant expires after 30 minutes.
 4. Try a controlled page first. From the repository root run the following in a Unix shell, then visit http://127.0.0.1:8765/fixture.html for Reader or http://127.0.0.1:8765/controls.html for the agent.
 
 ```sh
@@ -57,6 +57,8 @@ In the full agent, open a public reference page and ask “Use a focused read to
 
 ## Latest checks
 
+[Version 0.7.0](docs/test-results-0.7.0.json) introduces [model consent and interrupted-action review](docs/Consent-and-recovery.md). 1,009 unit tests passed with six live-provider checks skipped. Nine benchmark unit tests, 18 scripted Chrome scenarios and 20 extension checks passed. A second build produced matching ZIPs. The [final real-world evaluation](docs/Real-world-evaluation.md) is deferred.
+
 [Version 0.6.0](docs/test-results-0.6.0.json) adds opt-in web search, link ranking and a bounded wait for new tabs. 989 unit tests passed with six live-provider checks skipped. Nine benchmark tests, 18 Chrome scenarios and 19 extension checks passed. Both packaged builds matched a second build byte for byte.
 
 [Live research trials](docs/Web-discovery.md) used a separate local model adapter to supply the sequence of tools. Two of six final homepage questions produced relevant, verified quotes. The last three Bing attempts yielded no verified answer. See [all 28 attempts](docs/discovery-trials-0.6.0.json), including earlier development failures.
@@ -75,7 +77,7 @@ Version 0.4.0 passed 972 unit tests with six skips and all 18 selected Chrome sc
 - [Milestone scorecard](docs/scorecard.csv) tracks what is proven and what is missing. The [Muse kit](docs/LumaTrail-Muse-Kit.zip) and [prompt](docs/LumaTrail-Muse-Prompt.txt) describe the larger target.
 - [Model experiment](bench/README.md) documents a narrow local field-selection benchmark. It is separate from the general-purpose agent.
 
-The fork inherits the side panel, agent loop, browser-control layer, history, custom instructions, attachments, shortcuts, provider adapters, approvals and restart handling. LumaTrail adds the isolated reader package, model destination display, new screenshot and telemetry defaults, slider hints, recovery guidance and an uncertain-delivery lock. The next priorities are scoped provider grants and protected storage. An encrypted password manager, isolated sign-in flow, autonomous cross-chat memory, new service connectors and scheduler are **not implemented**.
+The fork inherits the side panel, agent loop, browser-control layer, history, custom instructions, attachments, shortcuts, provider adapters, approvals and restart handling. LumaTrail adds the isolated reader package, model destination display, new screenshot and telemetry defaults, slider hints, recovery guidance and an uncertain-delivery lock. The next priorities are claim verification, protected storage and sign-in isolation. An encrypted password manager, isolated sign-in flow, autonomous cross-chat memory, new service connectors and scheduler are **not implemented**.
 
 ## License
 

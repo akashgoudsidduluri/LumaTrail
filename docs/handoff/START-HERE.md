@@ -1,4 +1,4 @@
-# LumaTrail 0.6.0 · Development handoff
+# LumaTrail 0.7.0 · Development handoff
 
 Upload LumaTrail-Muse-Kit.zip and use LumaTrail-Muse-Prompt.txt. The kit includes the current source, two local test pages, the target architecture, a blank scorecard and the acceptance tests. All sample content is fictional. The design document illustrates intended decisions. Check the source and test records to see what works today.
 
@@ -25,6 +25,10 @@ bash scripts/check-browser.sh
 ```
 
 Run the temporary fixture service only from a directory containing the test pages. See ACCEPTANCE.md for manual tasks. Never load an autorun test extension into a personal browser profile. Keep raw screenshots and tool traces private.
+
+## Changes in 0.7.0
+
+Review project/docs/Consent-and-recovery.md before running the agent. Preserve the model permission card, filtering of declined messages and user review of uncertain changes. The final evaluation in project/docs/Real-world-evaluation.md is deferred. Keep its questions separate from development fixtures.
 
 ## Changes in 0.6.0
 

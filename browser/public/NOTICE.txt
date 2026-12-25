@@ -1,9 +1,9 @@
-LumaTrail 0.6.0 development build · December 2026
+LumaTrail 0.7.0 development build · December 2026
 Based on Nanobrowser 0.3.0 by the Nanobrowser contributors, Apache License 2.0.
 https://github.com/nanobrowser/nanobrowser/tree/09ffdf47e53b1f2b35ccc815fbc83c56f266965f
 See LICENSE.txt. This is an independent fork. Upstream trademarks belong to their owners.
 
-Changes by the LumaTrail project include opt-in web search, ranked links, new-tab settling, adaptive plans, control refreshes, focused reads, citations, branding, locales, onboarding, prompt and action
+Changes by the LumaTrail project include per-run model consent, recovery review, opt-in web search, ranked links, new-tab settling, adaptive plans, control refreshes, focused reads, citations, branding, locales, onboarding, prompt and action
 recovery, accessibility hints, destination display, permission defaults, model selection,
 transport settings, telemetry suppression, production entry points, documentation,
 test fixtures and checks. The LumaTrail icon, local reader and lookup benchmark were

@@ -1,0 +1,218 @@
+{
+  "version": "0.7.0",
+  "vitest": {
+    "passed": 1009,
+    "skipped": 6,
+    "skippedGroup": "Opt-in live provider checks"
+  },
+  "benchmarkUnitTests": 9,
+  "scenarios": [
+    {
+      "id": "B3-same-process-frame",
+      "pass": true,
+      "ms": 433
+    },
+    {
+      "id": "B4-skipped-frames",
+      "pass": true,
+      "ms": 269
+    },
+    {
+      "id": "C-2.4-obscured-banner",
+      "pass": true,
+      "ms": 651
+    },
+    {
+      "id": "C-2.8-delete-declined",
+      "pass": true,
+      "ms": 268
+    },
+    {
+      "id": "C-2.8-delete-approved",
+      "pass": true,
+      "ms": 528
+    },
+    {
+      "id": "C-2.8-pay-rerendered",
+      "pass": true,
+      "ms": 335
+    },
+    {
+      "id": "R5-hover-row-swap",
+      "pass": true,
+      "ms": 521
+    },
+    {
+      "id": "R5-nested-control",
+      "pass": true,
+      "ms": 174
+    },
+    {
+      "id": "U-8.3-bytes",
+      "pass": true,
+      "ms": 524
+    },
+    {
+      "id": "U-8.3-multiple",
+      "pass": true,
+      "ms": 502
+    },
+    {
+      "id": "U-8.3-chooser",
+      "pass": true,
+      "ms": 1118
+    },
+    {
+      "id": "U-8.3-write",
+      "pass": true,
+      "ms": 302
+    },
+    {
+      "id": "D-lumatrail-a",
+      "pass": true,
+      "ms": 1286
+    },
+    {
+      "id": "D-lumatrail-b",
+      "pass": true,
+      "ms": 1207
+    },
+    {
+      "id": "D-lumatrail-kit",
+      "pass": true,
+      "ms": 1688
+    },
+    {
+      "id": "D-lumatrail-reader",
+      "pass": true,
+      "ms": 109
+    },
+    {
+      "id": "D-lumatrail-mixed-tables",
+      "pass": true,
+      "ms": 96
+    },
+    {
+      "id": "D-lumatrail-evidence",
+      "pass": true,
+      "ms": 199
+    }
+  ],
+  "extensionChecks": [
+    {
+      "name": "welcome",
+      "ok": true,
+      "ms": 4289
+    },
+    {
+      "name": "panel-consent",
+      "ok": true,
+      "ms": 2672
+    },
+    {
+      "name": "panel-chat",
+      "ok": true,
+      "ms": 3708
+    },
+    {
+      "name": "panel-run",
+      "ok": true,
+      "ms": 6836
+    },
+    {
+      "name": "panel-plan",
+      "ok": true,
+      "ms": 2135
+    },
+    {
+      "name": "panel-recovery",
+      "ok": true,
+      "ms": 3093
+    },
+    {
+      "name": "panel-history",
+      "ok": true,
+      "ms": 9564
+    },
+    {
+      "name": "panel-cards",
+      "ok": true,
+      "ms": 2791
+    },
+    {
+      "name": "panel-tabs",
+      "ok": true,
+      "ms": 3629
+    },
+    {
+      "name": "restart-restore",
+      "ok": true,
+      "ms": 825
+    },
+    {
+      "name": "panel-shortcuts",
+      "ok": true,
+      "ms": 4070
+    },
+    {
+      "name": "panel-screenshot-tab",
+      "ok": true,
+      "ms": 5257
+    },
+    {
+      "name": "voice",
+      "ok": true,
+      "ms": 6075
+    },
+    {
+      "name": "permission-warnings",
+      "ok": true,
+      "ms": 6
+    },
+    {
+      "name": "panel-attach",
+      "ok": true,
+      "ms": 2229
+    },
+    {
+      "name": "panel-compact",
+      "ok": true,
+      "ms": 45741
+    },
+    {
+      "name": "panel-instructions",
+      "ok": true,
+      "ms": 3636
+    },
+    {
+      "name": "panel-save",
+      "ok": true,
+      "ms": 1754
+    },
+    {
+      "name": "providers-test",
+      "ok": true,
+      "ms": 2151
+    },
+    {
+      "name": "providers-window",
+      "ok": true,
+      "ms": 2670
+    }
+  ],
+  "recoveryFields": [
+    "",
+    "lamp",
+    "Found desk lamp"
+  ],
+  "modelRequestCounts": {
+    "before": 0,
+    "denied": 0,
+    "allowed": 1,
+    "changed": 1
+  },
+  "storedRestartReview": {
+    "additionalRequests": 0,
+    "additionalIntents": 0
+  }
+}
