@@ -5,7 +5,7 @@ import { cutText, siteOf } from '@src/browser-control';
 import type { Result, UserStepDetails } from '@src/browser-control';
 import { requestOutputLimit, streamTurn } from '@src/llm';
 import type { ModelMessage, ToolCallRequest, TurnResult } from '@src/llm';
-import { activeBranch, appendEntry, getEntries, newId, putEntry } from '@src/store/conversations';
+import { activeBranch, appendEntry, getEntries, newId, putEntry, updateConversation } from '@src/store/conversations';
 import type {
   Entry,
   EntryOf,
@@ -434,6 +434,14 @@ export class AgentLoop {
       tabInfo: id => this.options.layer.tabInfo(id),
       changed,
     });
+    if (this.guards.state.uncertain)
+      return (
+        state +
+        '\n' +
+        note(
+          'An earlier action may have completed. Inspect only. Do not repeat it or ask the user to repeat it. Report partial.',
+        )
+      );
     const plan = this.guards.state.plan;
     return plan ? state + '\n' + note(planStatus(plan)) : state;
   }
@@ -560,7 +568,7 @@ export class AgentLoop {
       return { call, kind, isError: true, text: `error: ${call.toolName} is not available in this run.` };
     }
     const args = (call.input ?? {}) as Record<string, unknown>;
-    if (this.guards.state.uncertain && (kind === 'mutate' || kind === 'state')) {
+    if (this.guards.state.uncertain && (kind === 'mutate' || kind === 'state' || call.toolName === 'ask_user')) {
       return {
         call,
         kind,
@@ -1148,6 +1156,11 @@ export class AgentLoop {
     };
   }
 
+  async #requireReview(tool: string) {
+    this.guards.state.uncertain = true;
+    await updateConversation(this.options.conversationId, { pendingReview: { tool, at: new Date().toISOString() } });
+  }
+
   async #record(outcome: CallOutcome): Promise<void> {
     const plan = this.guards.state.plan;
     if (plan && !outcome.skipped) {
@@ -1160,6 +1173,10 @@ export class AgentLoop {
         undefined;
       observeStep(plan, outcome.call.toolName, tab, outcome.isError || !!outcome.handover, outcome.result);
     }
+    // Persist the lock before acknowledging an ambiguous result. A crash before this
+    // point leaves an open intent which restore handles in the same way.
+    if (!outcome.handover && uncertainDelivery(outcome.call.toolName, outcome.result))
+      await this.#requireReview(outcome.call.toolName);
     await this.writer.toolResult(
       outcome.call.toolCallId,
       outcome.call.toolName,
@@ -1240,7 +1257,13 @@ export class AgentLoop {
         await skipRest(i, SKIP_CHANGED);
         return outcomes;
       }
-      const o = await this.#execute(call);
+      let o: CallOutcome;
+      try {
+        o = await this.#execute(call);
+      } catch (error) {
+        if (kind === 'mutate' || call.toolName === 'save_file') await this.#requireReview(call.toolName);
+        throw error;
+      }
       outcomes.push(o);
       await this.#record(o);
       const opened = o.result?.receipt?.newTab;

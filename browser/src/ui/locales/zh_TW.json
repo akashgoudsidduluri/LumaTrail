@@ -1,4 +1,8 @@
 {
+  "review.title": "上一步操作成功了嗎？",
+  "review.detail": "重試前請檢查網站或下載記錄。僅檢查時仍禁止變更。確認後將結束本次執行，不會重複操作。",
+  "review.inspect": "僅檢查",
+  "review.end": "已檢查，結束執行",
   "modelGrant.title": "與此模型分享？",
   "modelGrant.summary": "分享對話以產生摘要？",
   "modelGrant.data": "可能傳送對話歷史、指令、附件、分享的網頁內容和工具結果。",

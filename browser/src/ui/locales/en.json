@@ -1,4 +1,8 @@
 {
+  "review.title": "Did the previous action go through?",
+  "review.detail": "Check the site or your downloads before trying again. Inspection keeps changes locked. Confirming review ends this run without repeating the action.",
+  "review.inspect": "Inspect only",
+  "review.end": "I checked · end run",
   "modelGrant.title": "Share with this model?",
   "modelGrant.summary": "Share chat for summarization?",
   "modelGrant.data": "This can send chat history, instructions, attached files, shared page content and tool results.",

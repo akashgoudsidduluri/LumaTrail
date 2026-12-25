@@ -120,3 +120,18 @@ describe('the restore plan', () => {
     expect(takenOver(run({ status: 'interrupted' }))).toBe(false);
   });
 });
+
+it('keeps a new unfinished action even if the model reused a previous tool id', () => {
+  const old = [reply(['id', 'click']), intent('id', 'click'), result('id', 'click')];
+  const next = reply(['id', 'save_file']);
+  const pending = planRestore(run({}), [...old, next, intent('id', 'save_file')]);
+  expect(pending.reviewTool).toBe('save_file');
+  expect(pending.results[0].text).toBe(INTERRUPTED_MUTATION);
+  const skipped = planRestore(run({}), [...old, next]);
+  expect(skipped.reviewTool).toBeUndefined();
+  expect(skipped.results[0].text).toBe(SKIPPED_RESTART);
+});
+it.each(['read', 'wait', 'plan', 'snapshot'])('does not lock on an interrupted %s', tool => {
+  const plan = planRestore(run({}), [reply(['x', tool]), intent('x', tool)]);
+  expect(plan.reviewTool).toBeUndefined();
+});

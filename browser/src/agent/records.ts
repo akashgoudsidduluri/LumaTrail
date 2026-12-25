@@ -145,15 +145,17 @@ export class RunWriter {
 export function openCalls(branch: Entry[]): Array<{ toolCallId: string; toolName: string; hasIntent: boolean }> {
   const answered = new Set<string>();
   const intents = new Set<string>();
-  for (const e of branch) {
+  const lastReply = [...branch].reverse().find(e => e.type === 'message' && e.message.role === 'assistant') as
+    EntryOf<'message'> | undefined;
+  if (!lastReply) return [];
+  // Providers may reuse a tool id on a later turn. Only this reply’s records count.
+  for (const e of branch.slice(branch.lastIndexOf(lastReply) + 1)) {
     if (e.type === 'intent') intents.add(e.toolCallId);
     if (e.type === 'message' && e.message.role === 'tool') {
       for (const p of e.message.parts) if (p.type === 'tool-result') answered.add(p.toolCallId);
     }
   }
-  const lastReply = [...branch].reverse().find(e => e.type === 'message' && e.message.role === 'assistant') as
-    EntryOf<'message'> | undefined;
-  if (!lastReply) return [];
+
   return lastReply.message.parts
     .filter((p): p is Extract<MessagePart, { type: 'tool-call' }> => p.type === 'tool-call')
     .filter(p => !answered.has(p.toolCallId))

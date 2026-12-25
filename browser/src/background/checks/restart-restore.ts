@@ -187,6 +187,8 @@ defineCheck({
       throw new Error(`case 1 results: ${JSON.stringify(ra)}`);
     }
 
+    if (!(await getRun(a.id))?.guards.uncertain || (await getConversation(a.id))?.pendingReview?.tool !== 'click')
+      throw Error('Lost the unknown delivery lock');
     // Only the cards open again, with "If you already did this, press Done".
     const cardB = await until(
       async () => runManager.broker.promptsOf(b)[0],
@@ -246,6 +248,40 @@ defineCheck({
     report.tabGone = rc.f;
     if (!/outcome unknown: the tab is gone/.test(rc.f) || (await getRun(c))?.status !== 'interrupted') {
       throw new Error(`case 3: ${rc.f} ${(await getRun(c))?.status}`);
+    }
+    // Resume with an unanswered click. Acknowledging review must not call a model or repeat the click.
+    const reviewTab = await chrome.tabs.create({ url: FIXTURE_ORIGIN + '/c-text.html', active: false });
+    const test: PanelConnection = { tabId: null, conversationId: null, sink: () => undefined };
+    runManager.connections.add(test);
+    try {
+      await waitForLoad(reviewTab.id!);
+      await runManager.scope.add(a.id, reviewTab.id!, 'start');
+      await runManager.handle(test, { type: 'subscribe', tabId: reviewTab.id!, conversationId: a.id });
+      const requests = async () =>
+        ((await (await fetch(FIXTURE_ORIGIN + '/__llm/requests')).json()) as unknown[]).length;
+      const before = await requests();
+      await runManager.handle(test, { type: 'resume', conversationId: a.id });
+      const review = await until(
+        async () => runManager.broker.promptsOf(a.id)[0],
+        p => !!p,
+        'missing review',
+      );
+      if (review.kind !== 'outcome-review' || review.data.tool !== 'click') throw Error('Review must come first');
+      await runManager.handle(test, { type: 'answer', promptId: review.id, answer: 'reviewed-stop' });
+      await until(
+        async () => getRun(a.id),
+        r => r?.status === 'stopped',
+        'review did not stop',
+      );
+      const added = (await requests()) - before;
+      const intents = (await activeBranch(a.id)).filter(e => e.type === 'intent').length;
+      if (added || intents !== 2 || (await getConversation(a.id))?.pendingReview)
+        throw Error('Review did not end safely');
+      report.review = { additionalRequests: added, additionalIntents: intents - 2 };
+    } finally {
+      runManager.connections.delete(test);
+      test.unsubscribe?.();
+      await chrome.tabs.remove(reviewTab.id!).catch(() => undefined);
     }
     await chrome.tabs.remove(page.id!).catch(() => undefined);
     return report;

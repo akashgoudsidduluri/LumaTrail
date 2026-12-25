@@ -14,6 +14,8 @@ export const RESTART_NOTE = 'the browser connection restarted; all refs are inva
 export interface RestorePlan {
   /** Results for calls that have none (intents and calls that never started). */
   results: Array<{ toolCallId: string; toolName: string; text: string; isError: true }>;
+  /** A dispatched change may have completed before its result was recorded. */
+  reviewTool?: string;
   status: RunStatus;
   reason?: string;
   /** A card to open again, with a new ID: a hand-over or an ask_user question. */
@@ -42,6 +44,7 @@ export function planRestore(run: RunRecord, branch: Entry[]): RestorePlan {
         { input?: unknown } | undefined
     )?.input ?? {};
   const results: RestorePlan['results'] = [];
+  let reviewTool: string | undefined;
   let reopen: RestorePlan['reopen'];
   for (const call of calls) {
     if (call.toolCallId === handoverCall) continue;
@@ -60,10 +63,12 @@ export function planRestore(run: RunRecord, branch: Entry[]): RestorePlan {
       continue;
     }
     const kind = kindOf(call.toolName, inputOf(call.toolCallId) as Record<string, unknown>);
+    const changes = kind === 'mutate' || call.toolName === 'save_file';
+    if (changes) reviewTool ??= call.toolName;
     results.push({
       toolCallId: call.toolCallId,
       toolName: call.toolName,
-      text: kind === 'read' ? INTERRUPTED_READ : INTERRUPTED_MUTATION,
+      text: changes ? INTERRUPTED_MUTATION : INTERRUPTED_READ,
       isError: true,
     });
   }
@@ -85,5 +90,5 @@ export function planRestore(run: RunRecord, branch: Entry[]): RestorePlan {
       reason = 'The extension restarted while a card was open.';
     }
   }
-  return { results, status, reason, reopen, note: RESTART_NOTE };
+  return { results, status, reason, reopen, reviewTool, note: RESTART_NOTE };
 }

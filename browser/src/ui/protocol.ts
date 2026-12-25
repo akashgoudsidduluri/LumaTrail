@@ -141,7 +141,15 @@ export type DisplayEntry =
 
 export interface OpenPrompt {
   id: string;
-  kind: 'model-consent' | 'write-card' | 'handover' | 'ask-takeover' | 'ask-input' | 'save-file' | 'confirm';
+  kind:
+    | 'outcome-review'
+    | 'model-consent'
+    | 'write-card'
+    | 'handover'
+    | 'ask-takeover'
+    | 'ask-input'
+    | 'save-file'
+    | 'confirm';
   conversationId: string;
   tabId?: number;
   /** Everything the card shows; fixed titles and lines are the panel's own strings. */

@@ -329,6 +329,11 @@ export class RunManager {
       const conversationId = run.conversationId;
       const branch = await activeBranch(conversationId);
       const plan = planRestore(run, branch);
+      // Keep the review across retries, branch changes and fresh messages in this chat.
+      // Persist before writing recovery results, even if the worker stops again.
+      if (plan.reviewTool) {
+        await updateConversation(conversationId, { pendingReview: { tool: plan.reviewTool, at: run.updatedAt } });
+      }
       const writer = new RunWriter(conversationId, run.runId);
       for (const r of plan.results) {
         const delivered = r.text.includes('delivery unknown') ? 'unknown' : false;
@@ -348,6 +353,7 @@ export class RunManager {
       if (run.steering.length) this.#returned.set(conversationId, run.steering);
       const record: RunRecord = {
         ...run,
+        guards: plan.reviewTool ? { ...run.guards, uncertain: true } : run.guards,
         status: plan.status,
         reason: plan.reason,
         pendingPrompt: plan.reopen ? run.pendingPrompt : undefined,
@@ -427,8 +433,9 @@ export class RunManager {
           true,
           partial,
         );
+        await updateConversation(conversationId, { pendingReview: { tool: toolName, at: record.updatedAt } });
         await this.#setStatus(
-          { ...record, pendingPrompt: undefined },
+          { ...record, pendingPrompt: undefined, guards: { ...record.guards, uncertain: true } },
           'interrupted',
           'The tab of the hand-over is gone.',
         );
@@ -1334,6 +1341,33 @@ export class RunManager {
       await this.#setStatus(record, 'running');
       let end: LoopEnd | undefined;
       try {
+        if (conversation.pendingReview || restore?.guards.uncertain) {
+          const details = conversation.pendingReview ?? { tool: 'action', at: restore?.updatedAt };
+          const choice = await this.broker.open<string>(
+            conversationId,
+            'outcome-review',
+            { ...details },
+            controller.signal,
+          );
+          if (choice !== 'inspect-only') {
+            if (choice === 'reviewed-stop' && !controller.signal.aborted) {
+              await new RunWriter(conversationId, runId).appNote(
+                'The user reviewed an uncertain action and ended the task. Never replay it based on earlier messages.',
+              );
+              await updateConversation(conversationId, { pendingReview: undefined });
+              record.guards = { ...EMPTY_GUARDS };
+              await this.#notice(
+                conversationId,
+                'Review acknowledged. This run ended without repeating the action. Send a new instruction to proceed.',
+                'info',
+              );
+            }
+            this.#stop(conversationId);
+            await this.#setStatus(record, 'stopped');
+            return;
+          }
+          record.guards = { ...record.guards, uncertain: true };
+        }
         const settings = (await settingsStorage.get()) ?? DEFAULT_SETTINGS;
         const model = await this.#modelFor(
           conversationId,
@@ -1391,7 +1425,10 @@ export class RunManager {
           turnCap: settings.turnCap,
           thumbnail,
           agentTool: (call, signal) => this.#agentTool(conversationId, call, signal),
-          restore: restore ? { debt: restore.debt as DebtEntry[], guards: restore.guards } : undefined,
+          restore:
+            restore || record.guards.uncertain
+              ? { debt: record.debt as DebtEntry[], guards: record.guards }
+              : undefined,
           takeSteering: () => {
             const queue = this.#queues.get(conversationId)?.splice(0) ?? [];
             if (queue.length) this.#emitQueue(conversationId);

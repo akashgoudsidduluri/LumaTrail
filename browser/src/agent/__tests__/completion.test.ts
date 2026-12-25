@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { ScriptedModel, resolveProfile } from '@src/llm';
 import type { ScriptedReply } from '@src/llm';
-import { activeBranch, appendEntry, createConversation } from '@src/store/conversations';
+import { activeBranch, appendEntry, createConversation, getConversation } from '@src/store/conversations';
 import { closeDb } from '@src/store/db';
 import { AgentLoop } from '../loop';
 import type { LoopOptions } from '../loop';
@@ -294,6 +294,7 @@ it('locks subsequent changes on unknown dispatch and still allows inspection', a
   expect(layer.started).toEqual(['click', 'snapshot']);
   expect(end.outcome).toBe('partial');
   expect(loop.guards.state.uncertain).toBe(true);
+  expect((await getConversation(loop.options.conversationId))?.pendingReview).toMatchObject({ tool: 'click' });
   const resumed = new FakeLayer();
   const next = await run(
     [{ toolCalls: [call('set', { target: { ref: 'a3' }, value: 'x' }, 'retry')] }, doneCall('partial', 'end')],

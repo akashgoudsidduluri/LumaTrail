@@ -329,6 +329,23 @@ export function Cards({ prompts, answer }: { prompts: OpenPrompt[]; answer: (id:
       {prompts.map(p => {
         const reply = (a: unknown) => answer(p.id, a);
         switch (p.kind) {
+          case 'outcome-review':
+            return (
+              <Frame key={p.id} tone="yours" title={t('review.title')}>
+                <Line>{t('review.detail')}</Line>
+                <Line muted>
+                  {plain(p.data.tool)} · {plain(p.data.at)}
+                </Line>
+                <Buttons>
+                  <button type="button" className={secondary} onClick={() => reply('inspect-only')}>
+                    {t('review.inspect')}
+                  </button>
+                  <button type="button" className={secondary} onClick={() => reply('reviewed-stop')}>
+                    {t('review.end')}
+                  </button>
+                </Buttons>
+              </Frame>
+            );
           case 'model-consent':
             return <ModelConsent key={p.id} prompt={p} answer={reply} />;
           case 'write-card':

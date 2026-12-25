@@ -1,4 +1,8 @@
 {
+  "review.title": "上一步操作成功了吗？",
+  "review.detail": "重试前请检查网站或下载记录。仅检查时仍禁止更改。确认后将结束本次运行，不会重复操作。",
+  "review.inspect": "仅检查",
+  "review.end": "已检查，结束运行",
   "modelGrant.title": "与此模型共享？",
   "modelGrant.summary": "共享对话以生成摘要？",
   "modelGrant.data": "可能发送对话历史、指令、附件、共享网页内容和工具结果。",

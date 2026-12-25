@@ -162,6 +162,8 @@ export type EntryOf<T extends EntryBody['type']> = Extract<Entry, { type: T }>;
 export type RunStatus = 'idle' | 'running' | 'awaiting_user' | 'interrupted' | 'done' | 'failed' | 'stopped' | 'capped';
 
 export interface Conversation {
+  /** Independent of the selected history branch and the current run. No arguments or page data. */
+  pendingReview?: { tool: string; at: string };
   id: string;
   title: string;
   /** The user renamed it; the title no longer follows the first message. */
