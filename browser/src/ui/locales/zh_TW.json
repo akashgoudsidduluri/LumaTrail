@@ -1,4 +1,12 @@
 {
+  "modelGrant.title": "與此模型分享？",
+  "modelGrant.summary": "分享對話以產生摘要？",
+  "modelGrant.data": "可能傳送對話歷史、指令、附件、分享的網頁內容和工具結果。",
+  "modelGrant.images": "模型可以接收之前及新的瀏覽器截圖。",
+  "modelGrant.noImages": "不傳送代理截圖。你新增的圖片仍可傳送。",
+  "modelGrant.limit": "僅限本次執行，最長 30 分鐘。本機伺服器可能轉送資料。拒絕後訊息仍保留在對話中。",
+  "modelGrant.decline": "拒絕",
+  "modelGrant.allow": "允許本次執行",
   "common.add": "新增",
   "common.remove": "移除",
   "common.cancel": "取消",

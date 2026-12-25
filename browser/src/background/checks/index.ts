@@ -7,6 +7,7 @@ import './providers-key';
 import './providers-window';
 import './providers-test';
 import './panel-chat';
+import './panel-consent';
 import './panel-history';
 import './panel-cards';
 import './panel-tabs';

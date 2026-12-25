@@ -1,4 +1,12 @@
 {
+  "modelGrant.title": "Share with this model?",
+  "modelGrant.summary": "Share chat for summarization?",
+  "modelGrant.data": "This can send chat history, instructions, attached files, shared page content and tool results.",
+  "modelGrant.images": "The model can receive past and new browser screenshots.",
+  "modelGrant.noImages": "Agent screenshots are excluded. Images you attach can still be sent.",
+  "modelGrant.limit": "Only this run, up to 30 minutes. A local server can forward data. Declined messages stay in chat.",
+  "modelGrant.decline": "Decline",
+  "modelGrant.allow": "Allow this run",
   "common.add": "Add",
   "common.remove": "Remove",
   "common.cancel": "Cancel",

@@ -1,7 +1,7 @@
 // Modified by LumaTrail. See public/NOTICE.txt.
 import { describe, expect, it } from 'vitest';
 import { MAX_FILES } from '@src/store/attachments';
-import { KEEP_SCREENSHOTS, toModelMessages } from '../context';
+import { KEEP_SCREENSHOTS, sharedAttachmentIds, toModelMessages } from '../context';
 import { toDisplay } from '../display';
 import type { Entry, EntryBody } from '@src/store/types';
 
@@ -117,12 +117,19 @@ describe('toModelMessages', () => {
         }),
       );
     }
-    const sent = JSON.stringify(toModelMessages(branch, { vision: true }));
+    const noShots = JSON.stringify(toModelMessages(branch, { vision: true, screenshots: false }));
+    expect(noShots).toContain('"file1"');
+    expect(noShots).not.toContain('"shot2"');
+    expect(JSON.stringify(toModelMessages(branch, { vision: true }))).not.toContain('"shot2"');
+    const sent = JSON.stringify(toModelMessages(branch, { vision: true, screenshots: true }));
     expect(sent).toContain('"file1"');
     expect(sent).toContain('"file2"');
     expect(sent).not.toContain('"shot1"');
     for (let i = 2; i <= KEEP_SCREENSHOTS + 1; i++) expect(sent).toContain(`"shot${i}"`);
-    const first = toModelMessages(branch, { vision: true })[0].content as Array<{ type: string; text?: string }>;
+    const first = toModelMessages(branch, { vision: true, screenshots: true })[0].content as Array<{
+      type: string;
+      text?: string;
+    }>;
     expect(first.map(p => p.type)).toEqual(['text', 'text', 'image', 'text', 'image']);
     expect(first[1].text).toMatch(/^The following image shows a file the user attached/);
     expect(JSON.stringify(toModelMessages(branch, { vision: false }))).not.toContain('"image"');
@@ -161,7 +168,7 @@ describe('toModelMessages', () => {
         },
       }),
     ];
-    const sent = JSON.stringify(toModelMessages(branch, { vision: true }));
+    const sent = JSON.stringify(toModelMessages(branch, { vision: true, screenshots: true }));
     expect(sent.match(/"image":/g)).toHaveLength(MAX_FILES);
     expect(sent).not.toContain('content of old.md');
     expect(sent).toContain('[file old.md · id old.md: content left out]');
@@ -177,7 +184,9 @@ describe('toModelMessages', () => {
         : e,
     );
     const withElided = [fewer[0], old, edit, ...fewer.slice(1)];
-    expect(JSON.stringify(toModelMessages(withElided, { vision: true }))).toContain('content of old.md');
+    expect(JSON.stringify(toModelMessages(withElided, { vision: true, screenshots: true }))).toContain(
+      'content of old.md',
+    );
     // Without vision the images do not count, so the text file is sent.
     expect(JSON.stringify(toModelMessages(branch, { vision: false }))).toContain('content of old.md');
   });
@@ -220,7 +229,7 @@ describe('toModelMessages', () => {
       }),
       entry({ type: 'message', message: { role: 'user', parts: [{ type: 'text', text: '<browser-state>' }] } }),
     ];
-    const messages = toModelMessages(branch, { vision: true });
+    const messages = toModelMessages(branch, { vision: true, screenshots: true });
     expect(messages.map(m => m.role)).toEqual(['user', 'assistant', 'tool', 'user']);
     expect((messages[2].content as Array<{ toolCallId: string }>).map(p => p.toolCallId)).toEqual(['t1', 't2']);
     expect((messages[3].content as Array<{ type: string }>).map(p => p.type)).toEqual(['text', 'image', 'text']);
@@ -345,4 +354,24 @@ describe('tool results stay with their reply', () => {
     const roles = toModelMessages(branch, { vision: false }).map(m => m.role);
     expect(roles).toEqual(['user', 'assistant', 'tool', 'user']);
   });
+});
+
+it('keeps unapproved messages and file ids out of subsequent model context', () => {
+  const message = (id: string, localOnly: boolean) =>
+    entry({
+      type: 'message',
+      localOnly,
+      message: {
+        role: 'user',
+        parts: [
+          { type: 'text', text: id },
+          { type: 'attachment', id, name: id + '.txt', size: 15, mimeType: 'text/plain' },
+        ],
+      },
+    });
+  const branch = [message('declined', true), message('allowed', false)];
+  expect(sharedAttachmentIds(branch)).toEqual(new Set(['allowed']));
+  const sent = JSON.stringify(toModelMessages(branch, { vision: true, screenshots: true }));
+  expect(sent).toContain('allowed');
+  expect(sent).not.toContain('declined');
 });

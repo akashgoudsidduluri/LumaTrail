@@ -3,10 +3,39 @@
 // The options page uses the same hook, addressed as 'options'.
 export function installTestHook(tabId: number, target: 'panel' | 'options' = 'panel'): void {
   if (!import.meta.env.WXT_AUTORUN_URL) return;
+  // Only the synthetic model used by fixture checks, in the disposable autorun panel.
+  // The consent regression opts out and exercises both buttons explicitly.
+  if (target === 'panel' && !location.search.includes('manual-consent')) {
+    const observer = new MutationObserver(() => {
+      const button = document.querySelector<HTMLButtonElement>(
+        'button[data-model-origin="http://localhost:8787"][data-model-name="fixture-model"]',
+      );
+      if (button && !button.disabled) {
+        button.click();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.nbTest !== target || (target === 'panel' && message.tabId !== tabId)) return;
     const input = document.querySelector<HTMLTextAreaElement>('#nb-composer-input');
     switch (message.op) {
+      case 'allow-local-trial': {
+        const until = Date.now() + 8000;
+        const check = () => {
+          const button = document.querySelector<HTMLButtonElement>(
+            'button[data-model-origin="http://127.0.0.1:18236"][data-model-name="lumatrail-discovery"]',
+          );
+          if (!button && Date.now() < until) {
+            setTimeout(check, 100);
+            return;
+          }
+          button?.click();
+          sendResponse({ ok: !!button });
+        };
+        check();
+        return true;
+      }
       case 'type-send': {
         if (!input) return sendResponse({ ok: false, error: 'no composer' });
         const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;

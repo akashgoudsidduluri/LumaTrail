@@ -124,6 +124,8 @@ export type EntryBody =
   | {
       type: 'message';
       message: StoredMessage;
+      /** Exclude from all model context until this particular message is approved. */
+      localOnly?: boolean;
       /** For a tool result: the layer's structured result, beside the text the model saw. */
       result?: unknown;
       /** A note or the page header from the extension; never the user's words. */

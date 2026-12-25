@@ -18,7 +18,7 @@ import type {
 } from '@src/store/types';
 import { addUsage, ZERO_USAGE } from '@src/store/types';
 import type { AgentEvent, ToolRow } from '@src/ui/protocol';
-import { contextChars, toModelMessages } from './context';
+import { contextChars, sharedAttachmentIds, toModelMessages } from './context';
 import { browserState } from './header';
 import { assistantDisplay, userDisplay } from './display';
 import type { HostPort, LayerPort } from './ports';
@@ -295,7 +295,12 @@ export class AgentLoop {
       window: this.window,
       fixedChars: this.#fixedChars(),
       unverified: this.#unverified(),
-      messages: branch => toModelMessages(branch, { vision: model.profile.vision, unverified: this.#unverified() }),
+      messages: branch =>
+        toModelMessages(branch, {
+          screenshots: this.#toolNames.has('screenshot'),
+          vision: model.profile.vision,
+          unverified: this.#unverified(),
+        }),
     });
     if (!result) return false;
     this.#reported = null;
@@ -354,7 +359,12 @@ export class AgentLoop {
       fixedChars: system.length + JSON.stringify(tools.map(t => [t.name, t.description, t.parameters])).length,
       unverified: this.#unverified(),
       signal: this.options.signal,
-      messages: branch => toModelMessages(branch, { vision: model.profile.vision, unverified: this.#unverified() }),
+      messages: branch =>
+        toModelMessages(branch, {
+          screenshots: this.#toolNames.has('screenshot'),
+          vision: model.profile.vision,
+          unverified: this.#unverified(),
+        }),
     });
     await this.#noteDropped();
     if (!result) return false;
@@ -381,7 +391,11 @@ export class AgentLoop {
   async prepareRequest(): Promise<Request> {
     const branch = await activeBranch(this.options.conversationId);
     const messages = this.transformContext(
-      toModelMessages(branch, { vision: this.options.model.profile.vision, unverified: this.#unverified() }),
+      toModelMessages(branch, {
+        screenshots: this.#toolNames.has('screenshot'),
+        vision: this.options.model.profile.vision,
+        unverified: this.#unverified(),
+      }),
     );
     const tools = this.options.tools;
     const chars =
@@ -452,7 +466,10 @@ export class AgentLoop {
     const outline = cutText(result.text, budget, '… the outline was cut; take a snapshot to see more.');
     const user = [...(await activeBranch(this.options.conversationId))]
       .reverse()
-      .find((e): e is EntryOf<'message'> => e.type === 'message' && e.message.role === 'user' && !e.appOwned);
+      .find(
+        (e): e is EntryOf<'message'> =>
+          e.type === 'message' && e.message.role === 'user' && !e.appOwned && !e.localOnly,
+      );
     if (!user) return;
     const fresh = (await getEntries(this.options.conversationId)).find(e => e.id === user.id) as Entry | undefined;
     if (!fresh || fresh.type !== 'message') return;
@@ -485,7 +502,10 @@ export class AgentLoop {
   async #inlineAttachments(): Promise<void> {
     const user = [...(await activeBranch(this.options.conversationId))]
       .reverse()
-      .find((e): e is EntryOf<'message'> => e.type === 'message' && e.message.role === 'user' && !e.appOwned);
+      .find(
+        (e): e is EntryOf<'message'> =>
+          e.type === 'message' && e.message.role === 'user' && !e.appOwned && !e.localOnly,
+      );
     if (!user?.message.parts.some(p => (p.type === 'attachment' || p.type === 'selection') && !p.inlined)) return;
     const { profile } = this.options.model;
     const added = await attachmentParts(user.message.parts, {
@@ -1251,6 +1271,17 @@ export class AgentLoop {
     emit({ type: 'tool_execution_start', messageId: this.#replyId, row: this.#row(call, 'running') });
     const refused = await this.beforeToolCall(call);
     if (refused) return this.afterToolCall(refused);
+    if (call.toolName === 'upload' || call.toolName === 'read_attachment') {
+      const ids = call.toolName === 'upload' ? args.attachmentIds : [args.id];
+      const allowed = sharedAttachmentIds(await activeBranch(this.options.conversationId));
+      if (!Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== 'string' || !allowed.has(id)))
+        return this.afterToolCall({
+          call,
+          kind,
+          isError: true,
+          text: 'error NOT_FOUND (nothing dispatched)\nFile is not shared in this conversation branch.',
+        });
+    }
     // The intent record is on disk before anything is dispatched.
     await this.writer.intent(call.toolCallId, call.toolName, args);
     let outcome: CallOutcome;

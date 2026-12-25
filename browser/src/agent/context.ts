@@ -22,6 +22,8 @@ type ToolPart = {
 export interface ContextOptions {
   /** Images are removed for models without vision. */
   vision: boolean;
+  /** Agent-captured images are separate from explicit user attachments. */
+  screenshots?: boolean;
   /** Actions still unverified: the ledger marks their lines. */
   unverified?: ReadonlySet<string>;
 }
@@ -32,7 +34,7 @@ export function messageEntries(branch: Entry[]): Array<EntryOf<'message'>> {
   for (const e of branch) if (e.type === 'context_edit') edits.set(e.targetId, e.replacement);
   const out: Array<EntryOf<'message'>> = [];
   for (const e of branch) {
-    if (e.type !== 'message') continue;
+    if (e.type !== 'message' || e.localOnly) continue;
     const replacement = edits.get(e.id);
     if (replacement === undefined) {
       out.push(e);
@@ -42,6 +44,15 @@ export function messageEntries(branch: Entry[]): Array<EntryOf<'message'>> {
     out.push({ ...e, message: elide(e.message, replacement) });
   }
   return out;
+}
+
+/** Only approved files in the active branch may be read or uploaded by id. */
+export function sharedAttachmentIds(branch: Entry[]): Set<string> {
+  return new Set(
+    messageEntries(branch).flatMap(e =>
+      e.message.role === 'user' ? e.message.parts.flatMap(p => (p.type === 'attachment' ? [p.id] : [])) : [],
+    ),
+  );
 }
 
 /** Replaces attached content, or a tool result's text, with a stub; the user's own words stay. */
@@ -122,7 +133,13 @@ export function toModelMessages(branch: Entry[], options: ContextOptions): Model
   const elided = new Set(branch.flatMap(e => (e.type === 'context_edit' ? [e.targetId] : [])));
   const found = entries.flatMap(e =>
     e.message.parts
-      .filter(p => isFile(p) && (p.type === 'image' ? options.vision : !elided.has(e.id)))
+      .filter(
+        p =>
+          isFile(p) &&
+          (p.type === 'image'
+            ? options.vision && (e.message.role !== 'tool' || options.screenshots === true)
+            : !elided.has(e.id)),
+      )
       .map(p => ({ p, screenshot: e.message.role === 'tool' })),
   );
   const shots = new Set(found.filter(i => i.screenshot).slice(-KEEP_SCREENSHOTS));

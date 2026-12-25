@@ -218,7 +218,15 @@ defineCheck({
     const nameLine = rb.f.split('\n').find(l => /textbox "Name on card"/.test(l)) ?? '';
     report.nameField = nameLine.trim();
     if (/ = /.test(nameLine)) throw new Error(`case 2: a field was set again: ${nameLine}`);
-    // The run continues after Done: the fake model's done ends it.
+    // The restored handover must prompt again before sending anything to the fixture provider.
+    const consent = await until(
+      async () => runManager.broker.promptsOf(b).find(p => p.kind === 'model-consent'),
+      p => !!p,
+      'case 2 model consent',
+    );
+    if (consent?.data.origin !== 'http://localhost:8787' || consent.data.model !== 'fixture-model')
+      throw Error('Unexpected recipient after restart');
+    await runManager.broker.answer(consent.id, 'allow-run');
     await until(
       async () => (await getConversation(b))?.status,
       s => s === 'done' || s === 'failed',

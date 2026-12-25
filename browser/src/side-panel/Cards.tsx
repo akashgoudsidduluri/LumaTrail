@@ -78,6 +78,36 @@ const WRITE_TITLES: Record<string, MessageKey> = {
   upload: 'card.write.title.upload',
 };
 
+function ModelConsent({ prompt, answer }: { prompt: OpenPrompt; answer: (a: unknown) => void }) {
+  const d = prompt.data;
+  return (
+    <Frame tone="write" title={t(d.summary ? 'modelGrant.summary' : 'modelGrant.title')}>
+      <div className="break-all rounded-xl bg-nb-surface p-2" dir="ltr">
+        <strong>{plain(d.origin)}</strong>
+        <div>
+          <bdi>{plain(d.model)}</bdi>
+        </div>
+      </div>
+      <Line>{t('modelGrant.data')}</Line>
+      <Line>{t(d.screenshots ? 'modelGrant.images' : 'modelGrant.noImages')}</Line>
+      <Line muted>{t('modelGrant.limit')}</Line>
+      <Buttons>
+        <button type="button" className={secondary} onClick={() => answer('decline')}>
+          {t('modelGrant.decline')}
+        </button>
+        <button
+          type="button"
+          className={primary}
+          data-model-origin={plain(d.origin)}
+          data-model-name={plain(d.model)}
+          onClick={() => answer('allow-run')}>
+          {t('modelGrant.allow')}
+        </button>
+      </Buttons>
+    </Frame>
+  );
+}
+
 function WriteCard({ prompt, answer }: { prompt: OpenPrompt; answer: (a: unknown) => void }) {
   const d = prompt.data;
   const site = plain(d.site);
@@ -299,6 +329,8 @@ export function Cards({ prompts, answer }: { prompts: OpenPrompt[]; answer: (id:
       {prompts.map(p => {
         const reply = (a: unknown) => answer(p.id, a);
         switch (p.kind) {
+          case 'model-consent':
+            return <ModelConsent key={p.id} prompt={p} answer={reply} />;
           case 'write-card':
             return <WriteCard key={p.id} prompt={p} answer={reply} />;
           case 'handover':

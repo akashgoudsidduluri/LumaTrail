@@ -21,6 +21,7 @@ import {
   listRuns,
   newId,
   putRun,
+  putEntry,
   setLeaf,
   getBlob,
   listBlobs,
@@ -66,7 +67,7 @@ import type { ToolCallRequest } from '@src/llm';
 import type { DebtEntry } from '@src/agent/completion';
 import { Journal } from './journal';
 import type { Sink } from './journal';
-import { livePair, ModelUnavailable, resolveModel } from './models';
+import { acceptsImages, livePair, ModelUnavailable, resolveModel } from './models';
 import { count, deleteKeepingChoices, noteActivity, observe, runEnded, runModel, runStarted } from './analytics';
 
 export interface PanelConnection {
@@ -192,6 +193,7 @@ export class RunManager {
    * the page back: there is no Take over, and a message afterwards carries the task on.
    */
   #stop(conversationId: string): void {
+    this.#compacting.get(conversationId)?.abort();
     this.#runs.get(conversationId)?.controller.abort();
     this.broker.withdrawAll(conversationId);
     const returned = this.#queues.get(conversationId)?.splice(0) ?? [];
@@ -516,7 +518,11 @@ export class RunManager {
           'the user resumed the run; observe before acting.',
         );
       case 'answer':
-        await this.broker.answer(command.promptId, command.answer);
+        if (
+          connection.conversationId &&
+          this.broker.promptsOf(connection.conversationId).some(p => p.id === command.promptId)
+        )
+          await this.broker.answer(command.promptId, command.answer);
         return;
       case 'compact':
         return this.#compact(command.conversationId);
@@ -756,6 +762,7 @@ export class RunManager {
    * that only showed it, opened from Recent tasks, goes back to its tab's own conversation.
    */
   async #delete(conversationId: string, closeAgentTabs: boolean): Promise<void> {
+    this.#compacting.get(conversationId)?.abort();
     const run = this.#runs.get(conversationId);
     if (run) {
       run.controller.abort();
@@ -853,6 +860,7 @@ export class RunManager {
     if (!text && !files.length && !quotes.length) return;
     const entry = await appendEntry(conversationId, {
       type: 'message',
+      localOnly: true,
       message: { role: 'user', parts: [...(text ? [{ type: 'text' as const, text }] : []), ...quotes, ...files] },
     });
     if (!conversation.title && !conversation.titleByUser) {
@@ -882,6 +890,7 @@ export class RunManager {
       conversationId,
       undefined,
       command.model ? { model: command.model, reasoning: command.reasoning } : undefined,
+      [entry.id],
     );
   }
 
@@ -899,9 +908,7 @@ export class RunManager {
     if (!refs.length) return { files: [], warnings };
     const out: Array<Extract<MessagePart, { type: 'attachment' }>> = [];
     let total = (await listBlobs(conversationId)).reduce((n, b) => n + b.size, 0);
-    const vision = await resolveModel(await livePair(conversationId))
-      .then(m => m.profile.vision)
-      .catch(() => true);
+    const vision = await acceptsImages(await livePair(conversationId)).catch(() => true);
     for (const ref of refs) {
       const blob = await getBlob(ref.id);
       if (!blob || (blob.conversationId && blob.conversationId !== conversationId)) continue;
@@ -954,6 +961,7 @@ export class RunManager {
     const userMessages = branch.filter(
       (e): e is EntryOf<'message'> => e.type === 'message' && e.message.role === 'user' && !e.appOwned,
     );
+    let selected: string;
     if (kind === 'edit') {
       const entry = userMessages.find(e => e.id === entryId);
       const edited = text?.trim();
@@ -961,18 +969,22 @@ export class RunManager {
       await setLeaf(conversationId, entry.parentId);
       // The edited message keeps its files; they are added again at the start of the run.
       const files = entry.message.parts.flatMap(p => (p.type === 'attachment' ? [{ ...p, inlined: false }] : []));
-      await appendEntry(conversationId, {
-        type: 'message',
-        message: { role: 'user', parts: [{ type: 'text', text: edited }, ...files] },
-      });
+      selected = (
+        await appendEntry(conversationId, {
+          type: 'message',
+          localOnly: true,
+          message: { role: 'user', parts: [{ type: 'text', text: edited }, ...files] },
+        })
+      ).id;
     } else {
       // Restart answers the given user message again, dropping what came after it; Retry, the last one.
       const user = kind === 'restart' ? userMessages.find(e => e.id === entryId) : userMessages.at(-1);
       if (!user) return;
       await setLeaf(conversationId, user.id);
+      selected = user.id;
     }
     this.emit(conversationId, await this.snapshot(conversationId));
-    this.#launch(conversationId);
+    this.#launch(conversationId, undefined, undefined, [selected]);
   }
 
   #deliverSelections(connection: PanelConnection, tabId: number): void {
@@ -1120,17 +1132,37 @@ export class RunManager {
    * `/compact`: during a run, compaction at the next turn boundary; otherwise now, with the conversation's model and
    * the settings a run would use.
    */
+  #compacting = new Map<string, AbortController>();
+
+  #modelFor(conversationId: string, pair: LivePair | null, signal: AbortSignal, screenshots: boolean, summary = false) {
+    return resolveModel(pair, {
+      signal,
+      screenshots,
+      ask: async details =>
+        (await this.broker.open<string>(conversationId, 'model-consent', { ...details, summary }, signal)) ===
+        'allow-run',
+    });
+  }
+
   async #compact(conversationId: string): Promise<void> {
     const run = this.#runs.get(conversationId);
     if (run) {
       run.loop?.requestCompaction();
       return;
     }
-    const conversation = await getConversation(conversationId);
-    if (!conversation) return;
+    if (this.#compacting.has(conversationId)) return;
+    const controller = new AbortController();
+    this.#compacting.set(conversationId, controller);
     try {
-      const model = await resolveModel(await livePair(conversationId));
+      if (!(await getConversation(conversationId))) return;
       const settings = (await settingsStorage.get()) ?? DEFAULT_SETTINGS;
+      const model = await this.#modelFor(
+        conversationId,
+        await livePair(conversationId),
+        controller.signal,
+        settings.allowModelScreenshots === true,
+        true,
+      );
       const tools = toolsForRun({
         vision: model.profile.vision && settings.allowModelScreenshots === true,
         webSearch: validEngine(settings.searchEngine),
@@ -1142,11 +1174,17 @@ export class RunManager {
       });
       const unverified = new Set(((await getRun(conversationId))?.debt ?? []).map(d => d.toolCallId));
       const result = await runCompaction({
+        signal: controller.signal,
         conversationId,
         model,
         fixedChars: system.length + JSON.stringify(tools.map(t => [t.name, t.description, t.parameters])).length,
         unverified,
-        messages: branch => toModelMessages(branch, { vision: model.profile.vision, unverified }),
+        messages: branch =>
+          toModelMessages(branch, {
+            vision: model.profile.vision,
+            screenshots: settings.allowModelScreenshots === true,
+            unverified,
+          }),
       });
       if (model.reasoningDropped) await this.#notice(conversationId, REASONING_DROPPED, 'info');
       if (!result) {
@@ -1162,7 +1200,10 @@ export class RunManager {
         this.emit(conversationId, { type: 'message_end', entry: { kind: 'notice', ...n } });
     } catch (error) {
       const message = error instanceof ModelUnavailable ? error.message : String((error as Error)?.message ?? error);
-      await this.#notice(conversationId, message, 'error');
+      if (!controller.signal.aborted) await this.#notice(conversationId, message, 'error');
+    } finally {
+      controller.abort();
+      this.#compacting.delete(conversationId);
     }
   }
 
@@ -1262,7 +1303,8 @@ export class RunManager {
    * Starts a run. Its model and effort are the pair given (the message's), or the live pair read now, before anything
    * awaits, so a choice made while the run starts applies to the next run.
    */
-  #launch(conversationId: string, restore?: RunRecord, pair?: LivePair): void {
+  #launch(conversationId: string, restore?: RunRecord, pair?: LivePair, shareIds: string[] = []): void {
+    this.#compacting.get(conversationId)?.abort();
     const starting = pair ? Promise.resolve(pair) : livePair(conversationId);
     starting.catch(() => undefined);
     const controller = new AbortController();
@@ -1292,8 +1334,27 @@ export class RunManager {
       await this.#setStatus(record, 'running');
       let end: LoopEnd | undefined;
       try {
-        const model = await resolveModel(await starting);
         const settings = (await settingsStorage.get()) ?? DEFAULT_SETTINGS;
+        const model = await this.#modelFor(
+          conversationId,
+          await starting,
+          controller.signal,
+          settings.allowModelScreenshots === true,
+        );
+        // A declined or interrupted message remains local even if a later turn is approved.
+        // A deliberate Retry selects that message again and prompts for a fresh grant.
+        const branch = await activeBranch(conversationId);
+        for (const entry of branch) {
+          if (entry.type === 'message' && entry.localOnly && shareIds.includes(entry.id)) {
+            controller.signal.throwIfAborted();
+            await putEntry({ ...entry, localOnly: false });
+          }
+        }
+        const latest = [...branch]
+          .reverse()
+          .find(e => e.type === 'message' && !e.appOwned && e.message.role === 'user');
+        if (latest?.type === 'message' && latest.localOnly && !shareIds.includes(latest.id))
+          throw new ModelUnavailable('The interrupted message is local only. Retry it to review model access.');
         record.model = await runModel(model.ref);
         if (record.model) {
           // Written now, so a run the restart cuts still counts its model's outcome.
@@ -1357,11 +1418,16 @@ export class RunManager {
           await notifyFinished(conversationId, end.outcome === 'success', (await this.scope.tabsOf(conversationId))[0]);
         }
       } catch (error) {
+        if (controller.signal.aborted) {
+          await this.#setStatus(record, 'stopped');
+          return;
+        }
         const message = error instanceof ModelUnavailable ? error.message : `The run failed: ${String(error)}`;
         await this.#notice(conversationId, message, 'error');
         record.outcome = 'failed';
         await this.#setStatus(record, 'failed', message);
       } finally {
+        controller.abort();
         runEnded(record, end ?? {});
         this.#runs.delete(conversationId);
         this.#records.delete(conversationId);
@@ -1383,17 +1449,20 @@ export class RunManager {
     const left = this.#queues.get(conversationId)?.splice(0) ?? [];
     if (!left.length || this.#runs.has(conversationId) || !(await getConversation(conversationId))) return;
     this.#emitQueue(conversationId);
+    const selected: string[] = [];
     for (const item of left) {
       const entry = await appendEntry(conversationId, {
         type: 'message',
+        localOnly: true,
         message: { role: 'user', parts: [{ type: 'text', text: item.text }] },
       });
+      selected.push(entry.id);
       this.emit(conversationId, {
         type: 'message_end',
         entry: { kind: 'user', id: entry.id, text: item.text, at: entry.at },
       });
     }
-    this.#launch(conversationId);
+    this.#launch(conversationId, undefined, undefined, selected);
   }
 
   async #notice(conversationId: string, text: string, tone: 'info' | 'warn' | 'error'): Promise<void> {

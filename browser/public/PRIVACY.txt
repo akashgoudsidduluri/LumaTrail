@@ -53,8 +53,18 @@ or service, not every downstream processor. A proxy or local server may forward 
 Check its privacy terms. Local execution of the extension does not guarantee local inference.
 Voice transcription can use a separate provider. Model discovery and connection testing
 also contact services. Model-requested screenshots are off by default for new runs.
-Enabling them applies across sites and providers. Manual screenshots, existing images and
-attachments are separate. Changing this setting does not revoke an in-flight request.
+When turned off, prior agent screenshot images are also excluded from new model context.
+Explicitly attached images are separate. Text that describes a prior image may remain in history.
+
+Each agent run and standalone model summary asks first. The card lists the first recipient,
+model and data categories. Approval covers this run only, for up to 30 minutes, including
+steering, retries and automatic summaries. Stop to withdraw the current permission.
+Every new model request checks that the provider, endpoint, model availability and
+screenshot setting are unchanged. The model picker selects the next run. A permission
+change cannot recall data already sent. A declined new message stays in local chat and
+exports. It is withheld from later model requests unless you explicitly retry or edit
+it and approve that run. The card does not govern voice, Settings probes or web requests
+made by the sites you visit. Use HTTPS endpoints or a loopback server for agent runs.
 
 Keys and history are kept in Chrome profile storage without a separate encrypted vault.
 Run records can include tool arguments and page data. Removing local records cannot erase

@@ -1,4 +1,12 @@
 {
+  "modelGrant.title": "与此模型共享？",
+  "modelGrant.summary": "共享对话以生成摘要？",
+  "modelGrant.data": "可能发送对话历史、指令、附件、共享网页内容和工具结果。",
+  "modelGrant.images": "模型可以接收之前及新的浏览器截图。",
+  "modelGrant.noImages": "不发送代理截图。你添加的图片仍可发送。",
+  "modelGrant.limit": "仅限本次运行，最长 30 分钟。本地服务器可能转发数据。拒绝后消息仍保留在对话中。",
+  "modelGrant.decline": "拒绝",
+  "modelGrant.allow": "允许本次运行",
   "common.add": "添加",
   "common.remove": "移除",
   "common.cancel": "取消",

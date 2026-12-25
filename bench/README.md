@@ -52,10 +52,10 @@ In the second shell, wait for the first to print `ready` and run a question.
 
 ```sh
 cd browser
-corepack pnpm autorun public-goal --args '{"live":true,"publicGoal":"What is Python? Find its definition on the official website."}' --timeout 160
+corepack pnpm autorun public-goal --args '{"live":true,"allowLocalModel":true,"publicGoal":"What is Python? Find its definition on the official website."}' --timeout 160
 ```
 
-The test creates a blank tab, selects Bing in the disposable profile, uses Ask mode and does not click approvals. Model screenshots are disabled. At the end the test saves the panel transcript and captures the panel and up to four HTTPS tabs for review under browser/fixtures/.results. Treat all output as private. The task can navigate to the wrong site. Stop if it asks for access or sign-in.
+The test creates a blank tab, selects Bing in the disposable profile, uses Ask mode and authorizes that local trial model for this run. It leaves website approval cards untouched. Model screenshots are disabled. At the end the test saves the panel transcript and captures the panel and up to four HTTPS tabs for review under browser/fixtures/.results. Treat all output as private. The task can navigate to the wrong site. Stop if it asks for access or sign-in.
 
 The adapter supplies a short sequence of tools. In search mode the model generates a query, can reformulate it once and chooses among unique, related link titles. In homepage mode the model suggests a simple domain and focus terms. The adapter checks the landing host, allowing a www variant. Neither path verifies site ownership. The model extracts a quotation. The adapter accepts only a substring of one returned excerpt and attaches the corresponding citation. It can still quote irrelevant content.
 
