@@ -157,8 +157,9 @@ describe('done and verification debt', () => {
     // The tab closes itself after the click.
     setTimeout(() => (layer.tabsData = { tabs: [], activeTabId: null }), 0);
     const { end } = await c;
-    expect(end.outcome).toBe('success');
+    expect(end.outcome).toBe('partial');
     expect(end.summary).toMatch(/not verified, the tab closed/);
+    expect(end.summary).not.toContain('Sent.');
   });
 
   it('leaves the debt after a wait that only let time pass', async () => {

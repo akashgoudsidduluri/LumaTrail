@@ -534,3 +534,64 @@ describe('LumaTrail plan checkpoints', () => {
     expect(JSON.stringify(second.scripted.calls[0].prompt)).toContain('Plan step 2/2');
   });
 });
+
+describe('fresh observations after a missed control', () => {
+  const url = 'https://example.com/catalog';
+  const click = (id: string) => ({ toolCalls: [call('click', { target: { ref: id } }, id)] });
+  const partial = { toolCalls: [call('done', { outcome: 'partial', summary: 'Stopped.' }, 'd')] };
+  function fixture() {
+    const layer: FakeLayer = new FakeLayer({
+      click: () => failed('NODE_DETACHED'),
+      snapshot: () =>
+        ok(layer.wrap('New control ' + 'x'.repeat(4000)), {
+          page: { tabId: 1, url, title: 'Catalog', changed: 'full', rev: 9 },
+        }),
+    });
+    layer.tabsData.tabs[0].url = url;
+    return layer;
+  }
+  it('caps extra reads at two, preserves the content boundary and never replays a click', async () => {
+    const layer = fixture();
+    const { c, loop } = await setup([click('a1'), click('a2'), click('a3'), partial], layer);
+    await loop.run();
+    expect(layer.started).toEqual(['snapshot', 'click', 'snapshot', 'click', 'snapshot', 'click']);
+    expect(layer.calls[2].args).toEqual({ tabId: 1, mode: 'interactive', window: 'near' });
+    const out = await results(c.id);
+    expect(out.a1).toContain('NODE_DETACHED');
+    expect(out.a1).toContain('Refreshed controls on tab 1');
+    expect(out.a1).toContain('<<<end-page-content 000000000000>>>');
+    expect(out.a2).toContain('New control');
+    expect(out.a3).not.toContain('New control');
+  });
+  it('does not automatically read a different page after navigation', async () => {
+    const layer = new FakeLayer({
+      click: () => {
+        layer.tabsData.tabs[0].url = 'https://example.com/inbox';
+        return failed('STALE_DOCUMENT');
+      },
+    });
+    layer.tabsData.tabs[0].url = url;
+    const { loop } = await setup([click('a1'), partial], layer);
+    await loop.run();
+    expect(layer.started).toEqual(['snapshot', 'click']);
+  });
+  it('takes user corrections between reads and actions', async () => {
+    const queue: string[] = [];
+    const layer = new FakeLayer({
+      read: () => {
+        queue.push('Leave the form alone');
+        return ok('page');
+      },
+    });
+    const { loop, c, scripted } = await setup(
+      [{ toolCalls: [call('read', {}, 'r'), ...click('a1').toolCalls] }, done()],
+      layer,
+      { takeSteering: () => queue.splice(0) },
+    );
+    loop.hasSteering = () => !!queue.length;
+    await loop.run();
+    expect(layer.started).toEqual(['read']);
+    expect((await results(c.id)).a1).toContain('user sent a message');
+    expect(JSON.stringify(scripted.calls[1].prompt.at(-1))).toContain('Leave the form alone');
+  });
+});

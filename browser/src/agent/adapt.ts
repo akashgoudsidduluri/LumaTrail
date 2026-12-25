@@ -56,3 +56,30 @@ export function reassess(tool: string, r: Result, vision: boolean): string | und
     return 'Compare a fresh observation to the goal. Check for delayed results, changed focus or an alternate control. Avoid repeating a possibly delivered action.';
   return undefined;
 }
+
+const missedTargets = new Set([
+  'NODE_DETACHED',
+  'FRAME_DETACHED',
+  'STALE_DOCUMENT',
+  'TARGET_CHANGED',
+  'AMBIGUOUS_TARGET',
+  'AMBIGUOUS_OPTION',
+  'NO_MATCH',
+  'OBSCURED',
+  'NOT_VISIBLE',
+  'NOT_INTERACTABLE',
+  'NOT_EDITABLE',
+]);
+
+/** A failed lookup can justify an observation. It never authorizes repeating input. */
+export function missedTarget(tool: string, r: Result): boolean {
+  return (
+    ['click', 'set', 'type', 'press', 'hover', 'scroll'].includes(tool) &&
+    !r.ok &&
+    !r.pending?.length &&
+    !r.pageError &&
+    !r.receipt?.dispatched &&
+    r.error?.delivered === false &&
+    missedTargets.has(r.error.code)
+  );
+}

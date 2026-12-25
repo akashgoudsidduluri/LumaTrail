@@ -197,6 +197,7 @@ export interface TaskPlan {
 
 export interface GuardState {
   plan?: TaskPlan;
+  recoveryReads?: number;
   /** Preserve the read-only lock on resume when delivery is unknown. */
   uncertain?: boolean;
   /** A focused research answer needs citations. The excerpts themselves stay in the current loop. */

@@ -5,7 +5,7 @@
 import { getRun } from '@src/store/conversations';
 import { FIXTURE_ORIGIN } from '../fixtures-config';
 import { defineCheck } from './registry';
-import { sleep, waitForLoad } from './helpers';
+import { evaluate, sleep, waitForLoad } from './helpers';
 import { panel, scriptReplies, seedFixtureModel, waitForText } from './panel-chat';
 
 async function until(read: () => Promise<string>, ok: (v: string) => boolean, what: string): Promise<string> {
@@ -182,6 +182,69 @@ defineCheck({
         throw Error(body.slice(0, 800));
       return { passed: true, image: await chrome.tabs.captureVisibleTab(view.windowId, { format: 'png' }) };
     } finally {
+      await chrome.tabs.remove(view.id!).catch(() => undefined);
+      await chrome.tabs.remove(id).catch(() => undefined);
+    }
+  },
+});
+
+defineCheck({
+  name: 'panel-recovery',
+  title: 'Two fields with the same role',
+  description: 'An ambiguous edit gets a new observation. A later reply picks the product field by name.',
+  async run() {
+    await seedFixtureModel();
+    const page = await chrome.tabs.create({ url: FIXTURE_ORIGIN + '/controls.html', active: false });
+    const id = page.id!;
+    await waitForLoad(id);
+    const view = await chrome.tabs.create({ url: chrome.runtime.getURL('/sidepanel.html#tab=' + id), active: true });
+    try {
+      await waitForLoad(view.id!);
+      await sleep(650);
+      await scriptReplies([
+        { toolCalls: [{ name: 'set', input: { target: { role: 'searchbox' }, value: 'wrong' } }] },
+        {
+          toolCalls: [
+            {
+              name: 'set',
+              input: {
+                target: { role: 'searchbox', name: 'Search products' },
+                value: 'lamp',
+                expect: { value: 'lamp' },
+              },
+            },
+          ],
+        },
+        { toolCalls: [{ name: 'wait', input: { text: 'Found desk lamp' } }] },
+        {
+          toolCalls: [
+            { name: 'done', input: { outcome: 'success', summary: 'Found a desk lamp in the product catalog.' } },
+          ],
+        },
+      ]);
+      await panel(id, 'type-send', { text: 'Search the catalog for lamp. Leave the support search alone.' });
+      await waitForText(id, 'Found a desk lamp in the product catalog.');
+      const requests = (await (await fetch(FIXTURE_ORIGIN + '/__llm/requests')).json()) as unknown[];
+      const latest = JSON.stringify(requests.at(-3));
+      const refresh = latest.split('Refreshed controls on tab').at(1) ?? '';
+      await chrome.debugger.attach({ tabId: id }, '1.3');
+      const fields = await evaluate<string[]>(
+        id,
+        undefined,
+        "['support','products','results'].map(i=>{const el=document.getElementById(i);return el.value??el.textContent})",
+      );
+      if (
+        !latest.includes('AMBIGUOUS_TARGET') ||
+        !refresh.includes('Search products') ||
+        !refresh.includes('Search support') ||
+        fields.join('|') !== '|lamp|Found desk lamp'
+      )
+        throw Error(JSON.stringify({ fields, refresh: refresh.slice(0, 800), request: latest.slice(-1300) }));
+      await chrome.tabs.update(id, { active: true });
+      await sleep(650);
+      return { fields, image: await chrome.tabs.captureVisibleTab(page.windowId, { format: 'png' }) };
+    } finally {
+      await chrome.debugger.detach({ tabId: id }).catch(() => undefined);
       await chrome.tabs.remove(view.id!).catch(() => undefined);
       await chrome.tabs.remove(id).catch(() => undefined);
     }

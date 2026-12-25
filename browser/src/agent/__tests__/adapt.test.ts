@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reassess, uncertainDelivery } from '../adapt';
+import { missedTarget, reassess, uncertainDelivery } from '../adapt';
 import { failed, ok, receipt } from '../testing/fake-layer';
 describe('evidence-driven replanning', () => {
   it.each(['USER_DECLINED', 'USER_STEP', 'URL_NOT_ALLOWED', 'CONFIRMATION_TIMEOUT', 'CANCELLED'])(
@@ -29,4 +29,13 @@ describe('evidence-driven replanning', () => {
         false,
       ),
     ).toBeUndefined());
+});
+
+it('only refreshes proven misses before dispatch', () => {
+  expect(missedTarget('click', failed('AMBIGUOUS_TARGET'))).toBe(true);
+  expect(missedTarget('click', failed('USER_DECLINED'))).toBe(false);
+  expect(missedTarget('set', failed('NODE_DETACHED', '', { delivered: 'unknown' }))).toBe(false);
+  expect(missedTarget('click', failed('OBSCURED', '', { delivered: true }))).toBe(false);
+  expect(missedTarget('upload', failed('NODE_DETACHED'))).toBe(false);
+  expect(missedTarget('click', { ...failed('NODE_DETACHED'), receipt: receipt() })).toBe(false);
 });

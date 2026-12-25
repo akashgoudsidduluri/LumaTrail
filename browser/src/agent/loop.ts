@@ -16,7 +16,7 @@ import type { HostPort, LayerPort } from './ports';
 import { note, RunWriter, storedResult } from './records';
 import { clearsDebt, createsDebt, debtLabel, refusal, unverifiedLines } from './completion';
 import type { DebtEntry } from './completion';
-import { reassess, uncertainDelivery } from './adapt';
+import { missedTarget, reassess, uncertainDelivery } from './adapt';
 import { changePlan, observeStep, pendingStep, planStatus } from './plan';
 import { Guards } from './guards';
 import { Evidence, NEED_CITATION } from './evidence';
@@ -560,6 +560,52 @@ export class AgentLoop {
     return null;
   }
 
+  /** Refresh only the already observed URL. This read never clears debt or advances a plan. */
+  async #refreshControls(outcome: CallOutcome): Promise<string | undefined> {
+    const { layer, signal } = this.options;
+    const state = this.guards.state;
+    if (
+      !outcome.result ||
+      outcome.handover ||
+      !missedTarget(outcome.call.toolName, outcome.result) ||
+      !this.#toolNames.has('snapshot') ||
+      state.uncertain ||
+      (state.recoveryReads ?? 0) >= 2 ||
+      this.#guardStop ||
+      signal.aborted ||
+      this.hasSteering()
+    )
+      return;
+    const requested = (outcome.call.input as { tabId?: number } | undefined)?.tabId;
+    const tabId = requested ?? outcome.result.page?.tabId ?? this.#activeTab;
+    if (tabId == null || layer.tabInfo(tabId)?.pending?.length) return;
+    const url = this.#seen.get(tabId);
+    if (!url || !/^https?:/i.test(url)) return;
+    const current = (await layer.tabs().catch(() => null))?.tabs.find(t => t.tabId === tabId);
+    if (current?.url !== url || signal.aborted || this.hasSteering()) return;
+    state.recoveryReads = (state.recoveryReads ?? 0) + 1;
+    const fresh = await layer
+      .call('snapshot', { tabId, mode: 'interactive', window: 'near' }, signal)
+      .catch(() => null);
+    if (
+      !fresh?.ok ||
+      fresh.page?.tabId !== tabId ||
+      fresh.page.url !== url ||
+      fresh.pageError ||
+      fresh.pending?.length ||
+      signal.aborted ||
+      this.hasSteering()
+    )
+      return;
+    return (
+      note(
+        `Refreshed controls on tab ${tabId}, revision ${fresh.page.rev}. Reassess before acting. No input was repeated.`,
+      ) +
+      '\n' +
+      cutText(fresh.text, 3000, '… take a focused reading for more.')
+    );
+  }
+
   /** After a call: hand-overs, guards, verification debt and the result cap. */
   async afterToolCall(given: CallOutcome): Promise<CallOutcome> {
     let outcome = given;
@@ -567,7 +613,6 @@ export class AgentLoop {
       outcome = await this.#handOver(outcome);
     else if (!outcome.skipped && !outcome.done) outcome = await this.#promptDialog(outcome);
     const page = outcome.result?.page;
-    if (page) this.#seen.set(page.tabId, page.url);
     const notes: string[] = [];
     if (!outcome.skipped && !outcome.done && outcome.call.toolName !== 'done') {
       this.#trackDebt(outcome);
@@ -585,6 +630,11 @@ export class AgentLoop {
       if (verdict.nudge) notes.push(note(verdict.nudge));
       if (verdict.stop) this.#guardStop ??= { reason: verdict.stop, guard: verdict.guard ?? 'errors' };
     }
+    if (!outcome.skipped && !outcome.done) {
+      const refresh = await this.#refreshControls(outcome);
+      if (refresh) notes.push(refresh);
+    }
+    if (page) this.#seen.set(page.tabId, page.url);
     const image = await this.#withThumb(this.#screenshotImage(outcome));
     const text = cutText(outcome.text, RESULT_CAP, `… the result was cut at ${RESULT_CAP} characters.`);
     // A nudge is the extension's own line on the result that caused it, outside any boundary.
@@ -769,8 +819,10 @@ export class AgentLoop {
     }
     this.#doneRefusals = 0;
     const lost = unverifiedLines(this.#debt);
+    if (lost.length && outcomeArg === 'success') summary = 'The tab closed before I could confirm the outcome.';
     if (lost.length) summary = `${summary}\n\n${lost.map(l => `- ${l}`).join('\n')}`;
-    return { call, kind, text: 'done: the run ends.', isError: false, done: { outcome: outcomeArg, summary } };
+    const outcome = lost.length && outcomeArg === 'success' ? 'partial' : outcomeArg;
+    return { call, kind, text: 'done: the run ends.', isError: false, done: { outcome, summary } };
   }
 
   /**
@@ -799,9 +851,10 @@ export class AgentLoop {
       return { status, outcome: done.outcome, summary: done.summary, usage: this.#usage, turns: this.#turns };
     }
     if (this.#guardStop) return this.salvage(this.#guardStop.reason, `guard_${this.#guardStop.guard}`);
-    if (!reply.toolCalls.length) {
+    if (!reply.toolCalls.length && !this.hasSteering()) {
       if (
         !this.#mutated &&
+        !this.#debt.length &&
         !this.guards.state.uncertain &&
         !this.guards.state.needsEvidence &&
         !this.guards.state.saveIncomplete &&
@@ -1123,6 +1176,10 @@ export class AgentLoop {
         await skipRest(i, SKIP_ABORTED);
         return outcomes;
       }
+      if (this.hasSteering()) {
+        await skipRest(i, SKIP_STEERING);
+        return outcomes;
+      }
       const call = runnable[i];
       if (call.toolName === 'plan' && i !== 0) {
         await skipRest(i, 'skipped: review results first. Call plan first in the next reply.');
@@ -1160,10 +1217,6 @@ export class AgentLoop {
       if (i < runnable.length && (kind === 'mutate' || kind === 'wait' || kind === 'state')) {
         if (stopsBatch(call, o)) {
           await skipRest(i, SKIP_CHANGED);
-          return outcomes;
-        }
-        if (this.hasSteering()) {
-          await skipRest(i, SKIP_STEERING);
           return outcomes;
         }
         removed = removedRefs(o.result);
