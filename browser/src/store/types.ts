@@ -195,6 +195,8 @@ export interface TaskPlan {
   observed?: string;
 }
 
+export type SearchEngine = 'Bing' | 'DuckDuckGo' | 'Google';
+
 export interface GuardState {
   plan?: TaskPlan;
   recoveryReads?: number;

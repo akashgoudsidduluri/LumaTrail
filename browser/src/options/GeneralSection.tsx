@@ -1,8 +1,10 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Settings → General: the default mode and the turn cap, the interface and answer languages, the theme and the page
 // border, and the keyboard shortcut that opens the panel.
 import { useEffect, useState } from 'react';
 import { DEFAULT_SETTINGS, settingsStorage } from '@src/store/settings';
 import type { Theme, UiLanguage } from '@src/store/settings';
+import type { SearchEngine } from '@src/store/types';
 import { AutoNotice } from '@src/ui/auto-notice';
 import { Button, Input, Select, Switch } from '@src/ui/components';
 import { useStorage } from '@src/ui/hooks';
@@ -100,6 +102,22 @@ export function GeneralSection() {
       <h2 className="sr-only">{t('settings.nav.general')}</h2>
       <SettingsCard title={t('general.agent')} className="flex flex-col gap-6">
         <ModeSelect />
+        <SettingsRow label={t('agent.search')} description={t('agent.searchHint')}>
+          <Select
+            aria-label={t('agent.search')}
+            value={settings.searchEngine ?? ''}
+            onChange={e => {
+              const value = e.target.value as SearchEngine | '';
+              void settingsStorage.set(s => ({ ...s, searchEngine: value || null }));
+            }}>
+            <option value="">{t('agent.searchOff')}</option>
+            {['Bing', 'DuckDuckGo', 'Google'].map(engine => (
+              <option key={engine} value={engine}>
+                {engine}
+              </option>
+            ))}
+          </Select>
+        </SettingsRow>
         <SettingsRow label={t('agent.turnCap')} description={t('agent.turnCapHint')}>
           <Input
             aria-label={t('agent.turnCap')}

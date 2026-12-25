@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Request schemas of the protocol. Every request is plain JSON, so a later MCP bridge can forward calls unchanged and
 // generate its tool definitions from these schemas.
 import { z } from 'zod';
@@ -62,6 +63,7 @@ export const SnapshotArgsSchema = z.strictObject({
 });
 
 export const FindArgsSchema = z.strictObject({
+  rank: z.string().trim().min(1).max(180).optional().describe('Rank by label keywords'),
   ...readCommon,
   role: z.string().optional(),
   name: z.string().optional().describe('Substring of the accessible name, case-insensitive'),

@@ -410,6 +410,11 @@ export function App() {
             {t('lt.destination')}{' '}
             <bdi className="font-medium text-nb-fg">{recipient(providers.find(p => p.id === model.providerId))}</bdi>
           </span>
+          {settings.searchEngine ? (
+            <span className="text-xs">
+              {t('agent.search')} · {settings.searchEngine}
+            </span>
+          ) : null}
           <span className="shrink-0 rounded-md border border-nb-border px-2 py-1">
             {settings.allowModelScreenshots ? t('lt.enabled') : t('lt.disabled')}
           </span>

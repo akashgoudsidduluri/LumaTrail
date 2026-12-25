@@ -6,6 +6,7 @@ import type { LoopEnd } from '@src/agent/loop';
 import type { HostPort } from '@src/agent/ports';
 import type { Session, UserStepDetails } from '@src/browser-control';
 import { agentSystemPrompt } from '@src/agent/prompt';
+import { validEngine } from '@src/agent/search';
 import { toolsForRun } from '@src/agent/tools';
 import { toDisplay } from '@src/agent/display';
 import {
@@ -1130,7 +1131,10 @@ export class RunManager {
     try {
       const model = await resolveModel(await livePair(conversationId));
       const settings = (await settingsStorage.get()) ?? DEFAULT_SETTINGS;
-      const tools = toolsForRun({ vision: model.profile.vision && settings.allowModelScreenshots === true });
+      const tools = toolsForRun({
+        vision: model.profile.vision && settings.allowModelScreenshots === true,
+        webSearch: validEngine(settings.searchEngine),
+      });
       const system = agentSystemPrompt({
         responseLanguage: settings.responseLanguage,
         tools: tools.map(t => t.name),
@@ -1299,11 +1303,18 @@ export class RunManager {
         this.#modes.set(conversationId, conversation.mode);
         const session = await this.#openSession(conversationId);
         record.tabs = session.tabIds();
-        const tools = toolsForRun({ vision: model.profile.vision && settings.allowModelScreenshots === true });
+        const tools = toolsForRun({
+          vision: model.profile.vision && settings.allowModelScreenshots === true,
+          webSearch: validEngine(settings.searchEngine),
+        });
         const loop = new AgentLoop({
           conversationId,
           runId,
           startedAt: record.startedAt,
+          currentSearch: async () => {
+            const selected = (await settingsStorage.get())?.searchEngine;
+            return validEngine(selected) && selected === settings.searchEngine ? selected : undefined;
+          },
           model,
           system: agentSystemPrompt({
             responseLanguage: settings.responseLanguage,

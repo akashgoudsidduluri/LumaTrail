@@ -46,6 +46,7 @@ const LABELS: Record<string, MessageKey> = {
   read_attachment: 'act.readAttachment',
   save_file: 'act.saveFile',
   plan: 'act.plan',
+  web_search: 'agent.search',
 };
 
 const ALLOWED: Record<string, MessageKey> = {
@@ -58,7 +59,7 @@ const ALLOWED: Record<string, MessageKey> = {
 export function maskArgs(args: unknown): unknown {
   if (!args || typeof args !== 'object') return args;
   const out: Record<string, unknown> = { ...(args as Record<string, unknown>) };
-  for (const key of ['value', 'text', 'promptText']) {
+  for (const key of ['value', 'text', 'promptText', 'query']) {
     if (typeof out[key] === 'string') out[key] = t('act.typedLength', { count: (out[key] as string).length });
   }
   if (Array.isArray(out.fields)) {

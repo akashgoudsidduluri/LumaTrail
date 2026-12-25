@@ -4,6 +4,7 @@
 import { argsJsonSchema, isReadOnly, TOOL_SPECS } from '@src/browser-control';
 import type { ToolDefinition } from '@src/llm';
 import { READ_ATTACHMENT_TOOL } from './attachments';
+import { SEARCH_TOOL } from './search';
 import { PLAN_TOOL } from './plan';
 import { SAVE_FILE_TOOL } from './save-file';
 
@@ -125,7 +126,7 @@ export function allTools(agentTools: AgentTool[] = []): AgentTool[] {
         ),
       }) satisfies AgentTool,
   );
-  return [...layer, DONE_TOOL, PLAN_TOOL, READ_ATTACHMENT_TOOL, SAVE_FILE_TOOL, ...agentTools];
+  return [...layer, DONE_TOOL, PLAN_TOOL, SEARCH_TOOL, READ_ATTACHMENT_TOOL, SAVE_FILE_TOOL, ...agentTools];
 }
 
 /**
@@ -136,10 +137,15 @@ export function allTools(agentTools: AgentTool[] = []): AgentTool[] {
 export function toolsForRun(options: {
   disabled?: readonly string[];
   vision: boolean;
+  webSearch?: boolean;
   agentTools?: AgentTool[];
 }): AgentTool[] {
   return allTools(options.agentTools).filter(
-    t => (t.required || !options.disabled?.includes(t.name)) && (t.name !== 'screenshot' || options.vision),
+    t =>
+      (t.required || !options.disabled?.includes(t.name)) &&
+      (t.name !== 'screenshot' || options.vision) &&
+      (t.name !== 'web_search' ||
+        (!!options.webSearch && !options.disabled?.some(n => n === 'navigate' || n === 'find'))),
   );
 }
 
@@ -165,6 +171,7 @@ export const PAGE_ACTIONS = new Set([
   'hover',
   'scroll',
   'navigate',
+  'web_search',
   'handle_dialog',
   'upload',
 ]);

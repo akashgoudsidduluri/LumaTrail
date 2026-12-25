@@ -7,7 +7,7 @@ import type { LearntFacts } from '../llm/profiles';
 import { MAX_CONTEXT_WINDOW, MIN_CONTEXT_WINDOW } from '../llm/catalogue';
 import type { ReasoningEffort, ReasoningSupport } from '../llm/catalogue';
 import { createStorage } from './storage';
-import type { LivePair, ModelRef, PermissionMode } from './types';
+import type { LivePair, ModelRef, PermissionMode, SearchEngine } from './types';
 
 export type UiLanguage = 'auto' | 'en' | 'zh_CN' | 'zh_TW';
 export type Theme = 'system' | 'light' | 'dark';
@@ -36,6 +36,7 @@ export interface Settings {
   /** The anonymous daily ping that counts active users. */
   analyticsPing: boolean;
   allowModelScreenshots?: boolean;
+  searchEngine?: SearchEngine | null;
   /** The daily usage counts. */
   analyticsStats: boolean;
   /** A glowing border on the pages a working run acts on. */
@@ -44,6 +45,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   defaultMode: 'ask',
+  searchEngine: null,
   defaultModel: null,
   reasoning: 'medium',
   turnCap: 100,

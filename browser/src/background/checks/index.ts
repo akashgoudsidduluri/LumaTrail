@@ -12,6 +12,7 @@ import './panel-cards';
 import './panel-tabs';
 import './panel-run';
 import './public-plan';
+import './public-discovery';
 import './page-border';
 import './restart-restore';
 import './panel-runs';

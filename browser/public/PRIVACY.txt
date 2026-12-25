@@ -25,6 +25,12 @@ Do not use this development build on private accounts.
 
 ## Agent
 
+Web search starts off. Selecting an engine lets the model send public queries to it
+in the current tab. The query can reach the configured model, browser history, chat
+history and the search provider. Signed-in cookies may apply. Input checks only catch
+some sensitive patterns. Use public information in a fresh profile. Turning this tool
+off leaves ordinary website navigation available. It cannot recall a sent request.
+
 Task plans include goals, approaches and progress in conversation history and model
 context. When a target cannot be resolved before input is dispatched, the agent can
 automatically read nearby controls again up to twice per run. A refresh checks the tab

@@ -6,7 +6,16 @@ import type { Result, UserStepDetails } from '@src/browser-control';
 import { requestOutputLimit, streamTurn } from '@src/llm';
 import type { ModelMessage, ToolCallRequest, TurnResult } from '@src/llm';
 import { activeBranch, appendEntry, getEntries, newId, putEntry } from '@src/store/conversations';
-import type { Entry, EntryOf, GuardState, MessagePart, PermissionMode, RunStatus, Usage } from '@src/store/types';
+import type {
+  Entry,
+  EntryOf,
+  GuardState,
+  MessagePart,
+  PermissionMode,
+  RunStatus,
+  SearchEngine,
+  Usage,
+} from '@src/store/types';
 import { addUsage, ZERO_USAGE } from '@src/store/types';
 import type { AgentEvent, ToolRow } from '@src/ui/protocol';
 import { contextChars, toModelMessages } from './context';
@@ -19,6 +28,7 @@ import type { DebtEntry } from './completion';
 import { missedTarget, reassess, uncertainDelivery } from './adapt';
 import { changePlan, observeStep, pendingStep, planStatus } from './plan';
 import { Guards } from './guards';
+import { searchWeb } from './search';
 import { Evidence, NEED_CITATION } from './evidence';
 import { contextThreshold, elisionChunk, hardLimit, planElision } from './elision';
 import { runCompaction, runShorten } from './compaction';
@@ -74,6 +84,7 @@ export interface LoopOptions {
   turnCap: number;
   /** The conversation's mode, for the page header; only the user changes it. */
   mode?: () => PermissionMode;
+  currentSearch?: () => Promise<SearchEngine | undefined>;
   now?: () => Date;
   timeZone?: string;
   /** A run continued after Continue or Resume keeps the debt and guard state it had. */
@@ -146,7 +157,7 @@ function targetRef(args: Record<string, unknown>): string | undefined {
 /** Whether a result ends the batch. */
 export function stopsBatch(call: ToolCallRequest, outcome: CallOutcome): boolean {
   const r = outcome.result;
-  if (outcome.isError || outcome.handover) return true;
+  if (call.toolName === 'web_search' || outcome.isError || outcome.handover) return true;
   if (!r) return false;
   if (!r.ok || uncertainDelivery(call.toolName, r) || r.pageError || r.receipt?.postcondition?.status === 'unmet')
     return true;
@@ -1241,6 +1252,11 @@ export class AgentLoop {
     let outcome: CallOutcome;
     if (call.toolName === 'done') {
       outcome = await this.#judgeDone(call, kind, args);
+    } else if (call.toolName === 'web_search') {
+      const engine = await this.options.currentSearch?.().catch(() => undefined);
+      if (this.hasSteering()) return { call, kind, isError: true, skipped: true, text: SKIP_STEERING };
+      const result = await searchWeb(this.options.layer, args, engine, signal);
+      outcome = { call, kind, result, text: result.text, isError: !result.ok };
     } else if (call.toolName === 'plan') {
       const result = changePlan(this.guards.state, args, this.#debt.length > 0 || !!this.guards.state.saveIncomplete);
       outcome = { call, kind, result, isError: !result.ok, text: result.text };

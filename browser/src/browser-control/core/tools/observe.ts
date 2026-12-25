@@ -7,6 +7,7 @@ import type { ToolContext, ToolOutcome } from '../controller';
 import { lookupRef } from '../refs';
 import type { RefRecord, Shown } from '../refs';
 import { captureTier1 } from '../perception/capture';
+import { ranked } from '../perception/rank';
 import { buildObservation } from '../perception/observe';
 import type { Observation } from '../perception/observe';
 import type { ONode } from '../perception/outline';
@@ -176,7 +177,7 @@ export async function find(ctx: ToolContext, args: FindArgs): Promise<ToolOutcom
       (!text || n.name.toLowerCase().includes(text) || (!n.masked && (n.value ?? '').toLowerCase().includes(text))),
   );
   const limit = args.limit ?? 20;
-  const shown = matches.slice(0, limit);
+  const shown = (args.rank ? ranked(matches, args.rank) : matches).slice(0, limit);
   // The baseline is what this observation shows, even when it is a reused one.
   ctx.session.known.add(
     tab.tabId,
