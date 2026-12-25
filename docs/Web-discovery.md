@@ -26,3 +26,19 @@ Test questions and answers are outside the product. The agent has a general tool
 Two of six final homepage questions yielded verified answers. The adapter provided the action sequence, filtered proposed domains, checked for an exact quote and inserted the citation. The model chose the domain, keywords and wording. A match can still quote irrelevant text or the wrong site. These are small, selected development trials. They do not establish a general success rate for the shipped agent, another provider or authenticated work. Only Bing was exercised live as a search engine here.
 
 For the next comparison, freeze the questions and scoring rules before running a general tool-calling model with the normal product prompt. Count wrong sites, blocked pages, unverified answers and user intervention separately. Keep the failed trials alongside successes.
+
+## Scripted delivery check
+
+From browser/ with Chrome for Testing installed, the following opt-in check sends the supplied public query to Bing in a disposable profile.
+
+```sh
+corepack pnpm autorun public-discovery --args '{"publicQuery":"python pathlib"}' --timeout 90
+```
+
+The test verifies navigation from a blank tab and live ranked references in the next provider request. A scripted provider supplies the query and returns partial. No claim about Python is evaluated here.
+
+## Following a result into a new tab
+
+The first live trials exposed a redirect race. Chrome had recorded the click and opened a new tab. The next model turn saw the search engine redirect URL before the source loaded. The extension now records the receipt, then checks the new shared tab’s load status and address for up to 22 observations spaced 180 ms apart. It waits for two consecutive matching complete observations after an initial settling period. Stop, new instructions, a closed tab or loss of sharing ends the wait. No further click is made. A stable address does not establish that the page is useful or trustworthy.
+
+Two reruns reached the destination instead of stopping on the redirect. One destination was a third-party editor and the other displayed an access check. Both tasks remained partial.

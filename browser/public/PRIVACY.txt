@@ -1,6 +1,6 @@
 # LumaTrail privacy notes
 
-LumaTrail 0.5.0 · See NOTICE.txt in the extension package for source attribution.
+LumaTrail 0.6.0 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 

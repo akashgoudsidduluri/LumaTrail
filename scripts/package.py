@@ -29,7 +29,7 @@ for name, path in [("Chrome", "dist"), ("Reader", ".output/reader")]:
             assert not key.endswith(".map") and "testpanel" not in key and not f.is_symlink(), key
             data = f.read_bytes()
             if key.endswith((".js", ".html", ".json")):
-                for forbidden in (b"localhost:8787", b"setUninstallURL", b"posthog.com", b"__llm/", b"open-test-panel"):
+                for forbidden in (b"localhost:8787", b"lumatrail-discovery", b"public-goal", b"127.0.0.1:18236", b"setUninstallURL", b"posthog.com", b"__llm/", b"open-test-panel"):
                     assert forbidden not in data, (key, forbidden)
             z.writestr(zipfile.ZipInfo(key), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(archive) as z:

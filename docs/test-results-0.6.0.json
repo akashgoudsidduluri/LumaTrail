@@ -1,0 +1,203 @@
+{
+  "version": "0.6.0",
+  "vitest": {
+    "passed": 989,
+    "skipped": 6,
+    "skippedGroup": "Opt-in live provider checks"
+  },
+  "benchmarkUnitTests": 9,
+  "scenarios": [
+    {
+      "id": "B3-same-process-frame",
+      "pass": true,
+      "ms": 296
+    },
+    {
+      "id": "B4-skipped-frames",
+      "pass": true,
+      "ms": 127
+    },
+    {
+      "id": "C-2.4-obscured-banner",
+      "pass": true,
+      "ms": 521
+    },
+    {
+      "id": "C-2.8-delete-declined",
+      "pass": true,
+      "ms": 147
+    },
+    {
+      "id": "C-2.8-delete-approved",
+      "pass": true,
+      "ms": 440
+    },
+    {
+      "id": "C-2.8-pay-rerendered",
+      "pass": true,
+      "ms": 203
+    },
+    {
+      "id": "R5-hover-row-swap",
+      "pass": true,
+      "ms": 473
+    },
+    {
+      "id": "R5-nested-control",
+      "pass": true,
+      "ms": 129
+    },
+    {
+      "id": "U-8.3-bytes",
+      "pass": true,
+      "ms": 503
+    },
+    {
+      "id": "U-8.3-multiple",
+      "pass": true,
+      "ms": 483
+    },
+    {
+      "id": "U-8.3-chooser",
+      "pass": true,
+      "ms": 1083
+    },
+    {
+      "id": "U-8.3-write",
+      "pass": true,
+      "ms": 256
+    },
+    {
+      "id": "D-lumatrail-a",
+      "pass": true,
+      "ms": 1143
+    },
+    {
+      "id": "D-lumatrail-b",
+      "pass": true,
+      "ms": 1189
+    },
+    {
+      "id": "D-lumatrail-kit",
+      "pass": true,
+      "ms": 1582
+    },
+    {
+      "id": "D-lumatrail-reader",
+      "pass": true,
+      "ms": 68
+    },
+    {
+      "id": "D-lumatrail-mixed-tables",
+      "pass": true,
+      "ms": 53
+    },
+    {
+      "id": "D-lumatrail-evidence",
+      "pass": true,
+      "ms": 115
+    }
+  ],
+  "extensionChecks": [
+    {
+      "name": "welcome",
+      "ok": true,
+      "ms": 4046
+    },
+    {
+      "name": "panel-chat",
+      "ok": true,
+      "ms": 3481
+    },
+    {
+      "name": "panel-run",
+      "ok": true,
+      "ms": 4701
+    },
+    {
+      "name": "panel-plan",
+      "ok": true,
+      "ms": 1279
+    },
+    {
+      "name": "panel-recovery",
+      "ok": true,
+      "ms": 2010
+    },
+    {
+      "name": "panel-history",
+      "ok": true,
+      "ms": 7877
+    },
+    {
+      "name": "panel-cards",
+      "ok": true,
+      "ms": 2477
+    },
+    {
+      "name": "panel-tabs",
+      "ok": true,
+      "ms": 3642
+    },
+    {
+      "name": "restart-restore",
+      "ok": true,
+      "ms": 280
+    },
+    {
+      "name": "panel-shortcuts",
+      "ok": true,
+      "ms": 4153
+    },
+    {
+      "name": "panel-screenshot-tab",
+      "ok": true,
+      "ms": 5349
+    },
+    {
+      "name": "voice",
+      "ok": true,
+      "ms": 6772
+    },
+    {
+      "name": "permission-warnings",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "name": "panel-attach",
+      "ok": true,
+      "ms": 2237
+    },
+    {
+      "name": "panel-compact",
+      "ok": true,
+      "ms": 45418
+    },
+    {
+      "name": "panel-instructions",
+      "ok": true,
+      "ms": 3280
+    },
+    {
+      "name": "panel-save",
+      "ok": true,
+      "ms": 1589
+    },
+    {
+      "name": "providers-test",
+      "ok": true,
+      "ms": 2164
+    },
+    {
+      "name": "providers-window",
+      "ok": true,
+      "ms": 2649
+    }
+  ],
+  "recoveryFields": [
+    "",
+    "lamp",
+    "Found desk lamp"
+  ]
+}

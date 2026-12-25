@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.5.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.6.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -56,6 +56,10 @@ When a control moves or a description matches several fields, the agent can refr
 In the full agent, open a public reference page and ask “Use a focused read to explain the key distinction on this page. Cite the supporting passage and save a short Markdown report.” The extension checks the references it issues and appends the selected excerpts. Review the claims against those excerpts before relying on them. [Architecture and limits](docs/Focused-research.md)
 
 ## Latest checks
+
+[Version 0.6.0](docs/test-results-0.6.0.json) adds opt-in web search, link ranking and a bounded wait for new tabs. 989 unit tests passed with six live-provider checks skipped. Nine benchmark tests, 18 Chrome scenarios and 19 extension checks passed. Both packaged builds matched a second build byte for byte.
+
+[Live research trials](docs/Web-discovery.md) used a separate local model adapter to supply the sequence of tools. Two of six final homepage questions produced relevant, verified quotes. The last three Bing attempts yielded no verified answer. See [all 28 attempts](docs/discovery-trials-0.6.0.json), including earlier development failures.
 
 [Version 0.5.0](docs/test-results-0.5.0.json) passed 982 unit tests with six live-provider checks skipped, 18 selected Chrome scenarios and 19 extension checks. Both production ZIPs matched on a repeat build. The public Python documentation check verified a live citation with a scripted plan. Separately, a constrained local model chose the correct search field in four synthetic trials. [How to repeat the checks](docs/Task-planning.md)
 
