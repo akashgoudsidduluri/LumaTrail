@@ -1,0 +1,232 @@
+{
+  "version": "0.8.0",
+  "vitest": {
+    "passed": 1039,
+    "skipped": 6,
+    "skippedGroup": "Opt-in live provider checks"
+  },
+  "benchmarkUnitTests": 9,
+  "scenarios": [
+    {
+      "id": "B3-same-process-frame",
+      "pass": true,
+      "ms": 307
+    },
+    {
+      "id": "B4-skipped-frames",
+      "pass": true,
+      "ms": 275
+    },
+    {
+      "id": "C-2.4-obscured-banner",
+      "pass": true,
+      "ms": 589
+    },
+    {
+      "id": "C-2.8-delete-declined",
+      "pass": true,
+      "ms": 207
+    },
+    {
+      "id": "C-2.8-delete-approved",
+      "pass": true,
+      "ms": 522
+    },
+    {
+      "id": "C-2.8-pay-rerendered",
+      "pass": true,
+      "ms": 269
+    },
+    {
+      "id": "R5-hover-row-swap",
+      "pass": true,
+      "ms": 617
+    },
+    {
+      "id": "R5-nested-control",
+      "pass": true,
+      "ms": 368
+    },
+    {
+      "id": "U-8.3-bytes",
+      "pass": true,
+      "ms": 669
+    },
+    {
+      "id": "U-8.3-multiple",
+      "pass": true,
+      "ms": 792
+    },
+    {
+      "id": "U-8.3-chooser",
+      "pass": true,
+      "ms": 1386
+    },
+    {
+      "id": "U-8.3-write",
+      "pass": true,
+      "ms": 454
+    },
+    {
+      "id": "D-lumatrail-a",
+      "pass": true,
+      "ms": 2308
+    },
+    {
+      "id": "D-lumatrail-b",
+      "pass": true,
+      "ms": 2297
+    },
+    {
+      "id": "D-lumatrail-kit",
+      "pass": true,
+      "ms": 2498
+    },
+    {
+      "id": "D-lumatrail-reader",
+      "pass": true,
+      "ms": 211
+    },
+    {
+      "id": "D-lumatrail-mixed-tables",
+      "pass": true,
+      "ms": 125
+    },
+    {
+      "id": "D-lumatrail-evidence",
+      "pass": true,
+      "ms": 514
+    }
+  ],
+  "extensionChecks": [
+    {
+      "name": "welcome",
+      "ok": true,
+      "ms": 5215
+    },
+    {
+      "name": "panel-consent",
+      "ok": true,
+      "ms": 2795
+    },
+    {
+      "name": "panel-chat",
+      "ok": true,
+      "ms": 3832
+    },
+    {
+      "name": "panel-run",
+      "ok": true,
+      "ms": 4825
+    },
+    {
+      "name": "panel-plan",
+      "ok": true,
+      "ms": 1376
+    },
+    {
+      "name": "panel-recovery",
+      "ok": true,
+      "ms": 1999
+    },
+    {
+      "name": "panel-history",
+      "ok": true,
+      "ms": 7810
+    },
+    {
+      "name": "panel-cards",
+      "ok": true,
+      "ms": 2418
+    },
+    {
+      "name": "panel-tabs",
+      "ok": true,
+      "ms": 3616
+    },
+    {
+      "name": "restart-restore",
+      "ok": true,
+      "ms": 894
+    },
+    {
+      "name": "panel-shortcuts",
+      "ok": true,
+      "ms": 4315
+    },
+    {
+      "name": "panel-screenshot-tab",
+      "ok": true,
+      "ms": 5120
+    },
+    {
+      "name": "voice",
+      "ok": true,
+      "ms": 6098
+    },
+    {
+      "name": "permission-warnings",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "name": "panel-attach",
+      "ok": true,
+      "ms": 2260
+    },
+    {
+      "name": "panel-compact",
+      "ok": true,
+      "ms": 45651
+    },
+    {
+      "name": "panel-instructions",
+      "ok": true,
+      "ms": 3310
+    },
+    {
+      "name": "panel-save",
+      "ok": true,
+      "ms": 1586
+    },
+    {
+      "name": "providers-test",
+      "ok": true,
+      "ms": 2175
+    },
+    {
+      "name": "providers-window",
+      "ok": true,
+      "ms": 2652
+    }
+  ],
+  "recoveryFields": [
+    "",
+    "lamp",
+    "Found desk lamp"
+  ],
+  "modelRequestCounts": {
+    "before": 0,
+    "denied": 0,
+    "allowed": 1,
+    "changed": 1
+  },
+  "storedRestartReview": {
+    "additionalRequests": 0,
+    "additionalIntents": 0
+  },
+  "publicConnector": {
+    "hourlyWatchCreatedAndRemoved": true,
+    "url": "https://api.github.com/repos/akashgoudsidduluri/LumaTrail",
+    "verified": true,
+    "anonymous": true,
+    "startedAt": "2026-12-25T18:52:59.328Z",
+    "scope": "Scripted public GitHub read and watch setup/removal. No OAuth, live model or elapsed-hour test."
+  },
+  "sensitiveScreenshotBlocked": true,
+  "developmentRetries": [
+    "Initial stop check raced the first model dispatch. It now waits for the recorded request.",
+    "The original screenshot check expected a password page to be captured. It now requires refusal and verifies capture on a separate safe page.",
+    "A recovery check tried to attach before the debugging session closed. The independent field check now uses an isolated script."
+  ]
+}

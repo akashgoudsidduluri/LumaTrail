@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.7.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.8.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -57,6 +57,10 @@ In the full agent, open a public reference page and ask “Use a focused read to
 
 ## Latest checks
 
+[Version 0.8.0](docs/test-results-0.8.0.json) adds [manual connector reads and an optional hourly public GitHub watch](docs/Connectors.md), local preference profiles, experimental encrypted test entries, and refusal of screenshots on detected sign-in views. A scripted Chrome check read a real public repository and verified creation and removal of its alarm. Only test data was used for the signed-in APIs. The default ZIP requires a registered client and a rebuild for Google.
+
+The regression run passed 1,039 unit tests, nine benchmark helper tests, 18 Chrome scenarios and 20 extension checks. Six live-provider tests were skipped. Both release ZIPs matched on a second build. These checks do not measure autonomous live task completion.
+
 [Version 0.7.0](docs/test-results-0.7.0.json) introduces [model consent and interrupted-action review](docs/Consent-and-recovery.md). 1,009 unit tests passed with six live-provider checks skipped. Nine benchmark unit tests, 18 scripted Chrome scenarios and 20 extension checks passed. A second build produced matching ZIPs. The [final real-world evaluation](docs/Real-world-evaluation.md) is deferred.
 
 [Version 0.6.0](docs/test-results-0.6.0.json) adds opt-in web search, link ranking and a bounded wait for new tabs. 989 unit tests passed with six live-provider checks skipped. Nine benchmark tests, 18 Chrome scenarios and 19 extension checks passed. Both packaged builds matched a second build byte for byte.
@@ -77,7 +81,7 @@ Version 0.4.0 passed 972 unit tests with six skips and all 18 selected Chrome sc
 - [Milestone scorecard](docs/scorecard.csv) tracks what is proven and what is missing. The [Muse kit](docs/LumaTrail-Muse-Kit.zip) and [prompt](docs/LumaTrail-Muse-Prompt.txt) describe the larger target.
 - [Model experiment](bench/README.md) documents a narrow local field-selection benchmark. It is separate from the general-purpose agent.
 
-The fork inherits the side panel, agent loop, browser-control layer, history, custom instructions, attachments, shortcuts, provider adapters, approvals and restart handling. LumaTrail adds the isolated reader package, model destination display, new screenshot and telemetry defaults, slider hints, recovery guidance and an uncertain-delivery lock. The next priorities are claim verification, protected storage and sign-in isolation. An encrypted password manager, isolated sign-in flow, autonomous cross-chat memory, new service connectors and scheduler are **not implemented**.
+The fork inherits the side panel, agent loop, browser-control layer, history, custom instructions, attachments, shortcuts, provider adapters, approvals and restart handling. LumaTrail adds the isolated reader package, model destination display, new screenshot and telemetry defaults, slider hints, recovery guidance and an uncertain-delivery lock. Version 0.8.0 also checks cited numbers and direct quotes, lets a model insert a prerequisite inspection, and releases a tab during a secret-field handover. These checks cannot establish that a conclusion follows from its citations. Saved preferences require manual activation. Autonomous cross-chat memory, agent access to passwords, private-account background reads and general-purpose job scheduling remain outside this build.
 
 ## License
 

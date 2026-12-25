@@ -5,7 +5,7 @@
 import { getRun } from '@src/store/conversations';
 import { FIXTURE_ORIGIN } from '../fixtures-config';
 import { defineCheck } from './registry';
-import { evaluate, sleep, waitForLoad } from './helpers';
+import { sleep, waitForLoad } from './helpers';
 import { panel, scriptReplies, seedFixtureModel, waitForText } from './panel-chat';
 
 async function until(read: () => Promise<string>, ok: (v: string) => boolean, what: string): Promise<string> {
@@ -232,12 +232,17 @@ defineCheck({
       const requests = (await (await fetch(FIXTURE_ORIGIN + '/__llm/requests')).json()) as unknown[];
       const latest = JSON.stringify(requests.at(-3));
       const refresh = latest.split('Refreshed controls on tab').at(1) ?? '';
-      await chrome.debugger.attach({ tabId: id }, '1.3');
-      const fields = await evaluate<string[]>(
-        id,
-        undefined,
-        "['support','products','results'].map(i=>{const el=document.getElementById(i);return el.value??el.textContent})",
-      );
+      // Read the three fixture fields in Chrome's isolated world. The run can still be
+      // releasing its debugging session after rendering the final answer.
+      const [observed] = await chrome.scripting.executeScript({
+        target: { tabId: id },
+        func: () =>
+          ['support', 'products', 'results'].map(name => {
+            const el = document.getElementById(name);
+            return el instanceof HTMLInputElement ? el.value : (el?.textContent ?? '');
+          }),
+      });
+      const fields = observed?.result ?? [];
       if (
         !latest.includes('AMBIGUOUS_TARGET') ||
         !refresh.includes('Search products') ||
@@ -249,7 +254,6 @@ defineCheck({
       await sleep(650);
       return { fields, image: await chrome.tabs.captureVisibleTab(page.windowId, { format: 'png' }) };
     } finally {
-      await chrome.debugger.detach({ tabId: id }).catch(() => undefined);
       await chrome.tabs.remove(view.id!).catch(() => undefined);
       await chrome.tabs.remove(id).catch(() => undefined);
     }

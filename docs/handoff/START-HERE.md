@@ -1,4 +1,4 @@
-# LumaTrail 0.7.0 · Development handoff
+# LumaTrail 0.8.0 · Development handoff
 
 Upload LumaTrail-Muse-Kit.zip and use LumaTrail-Muse-Prompt.txt. The kit includes the current source, two local test pages, the target architecture, a blank scorecard and the acceptance tests. All sample content is fictional. The design document illustrates intended decisions. Check the source and test records to see what works today.
 
@@ -25,6 +25,10 @@ bash scripts/check-browser.sh
 ```
 
 Run the temporary fixture service only from a directory containing the test pages. See ACCEPTANCE.md for manual tasks. Never load an autorun test extension into a personal browser profile. Keep raw screenshots and tool traces private.
+
+## Changes in 0.8.0
+
+Read project/docs/Connectors.md. Preserve per-read approval, service-bound encrypted session tokens, public-only scheduled checks, and the standalone Reader permissions. Keep real secrets out of the experimental locked-login view. See project/docs/test-results-0.8.0.json for verified outcomes and development retries. Google account access needs an extension client ID at build time. Real account tests remain pending.
 
 ## Changes in 0.7.0
 

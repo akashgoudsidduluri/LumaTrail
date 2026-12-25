@@ -10,6 +10,8 @@ The side panel shows up to eight checkpoints. The model chooses the next action 
 | Confirm | A successful action condition or a conditional wait that succeeded. Sleeping is insufficient. |
 | Save | A completed host download |
 
+The model can insert a prerequisite inspection before an open step, within the eight-step cap. Earlier evidence stays attached to its original step. Remaining turn hints help it decide when to stop. The citation checker compares numbers, units, currencies and longer direct quotes with the referenced passages. It can flag paraphrases or derived calculations. A passing check does not establish that a source supports the meaning of a claim.
+
 An optional tab ID binds a browser check to that tab. A later model reply must request advancement. Once a plan starts, open steps prevent a success report. The agent can still report partial progress. Plan state travels with run checkpoints across context compression and recovery.
 
 A matching result establishes that an operation returned evidence. The model still has to judge whether the evidence answers the question. For important work, check the sources and saved file yourself. Keep secrets out of goals and approach descriptions, which travel in model context and chat history.
