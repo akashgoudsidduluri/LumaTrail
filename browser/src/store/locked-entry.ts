@@ -25,9 +25,9 @@ async function derive(phrase: string, salt: Uint8Array<ArrayBuffer>) {
     ['encrypt', 'decrypt'],
   );
 }
-function params(id: string, iv: Uint8Array<ArrayBuffer>) {
+function params(purpose: string, id: string, iv: Uint8Array<ArrayBuffer>) {
   if (iv.length !== 12) throw Error('Invalid nonce');
-  return { name: 'AES-GCM', iv, additionalData: utf8.encode('LumaTrail/login/v1/' + id) };
+  return { name: 'AES-GCM', iv, additionalData: utf8.encode('LumaTrail/' + purpose + '/v1/' + id) };
 }
 function validate(value: Login) {
   const u = new URL(value.origin);
@@ -43,20 +43,27 @@ function validate(value: Login) {
   return value;
 }
 export async function lockLogin(login: Login, phrase: string): Promise<Envelope> {
-  const raw = utf8.encode(JSON.stringify(validate(login)));
-  if (raw.length > 16000 || phrase === login.password) throw Error('Invalid entry');
+  if (phrase === login.password) throw Error('Choose a separate unlock phrase');
+  return seal('login', validate(login), phrase);
+}
+export async function seal(purpose: string, value: unknown, phrase: string): Promise<Envelope> {
+  const raw = utf8.encode(JSON.stringify(value));
+  if (raw.length > 16000) throw Error('Invalid entry');
   const id = crypto.randomUUID(),
     salt = crypto.getRandomValues(new Uint8Array(16)),
     iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = await crypto.subtle.encrypt(params(id, iv), await derive(phrase, salt), raw);
+  const body = await crypto.subtle.encrypt(params(purpose, id, iv), await derive(phrase, salt), raw);
   return { id, version: 1, salt: encode(salt), iv: encode(iv), body: encode(new Uint8Array(body)) };
 }
 export async function unlockLogin(e: Envelope, phrase: string): Promise<Login> {
+  return validate((await unseal('login', e, phrase)) as Login);
+}
+export async function unseal(purpose: string, e: Envelope, phrase: string): Promise<unknown> {
   if (e.version !== 1 || e.body.length > 22000) throw Error('Invalid record');
   const bytes = await crypto.subtle.decrypt(
-    params(e.id, decode(e.iv)),
+    params(purpose, e.id, decode(e.iv)),
     await derive(phrase, decode(e.salt)),
     decode(e.body),
   );
-  return validate(JSON.parse(new TextDecoder().decode(bytes)));
+  return JSON.parse(new TextDecoder().decode(bytes));
 }

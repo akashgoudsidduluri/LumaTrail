@@ -23,7 +23,7 @@ export function LockedLogins() {
   }
   useEffect(() => {
     const invalidate = (changes: Record<string, unknown>, area: string) => {
-      if (area === 'local' && changes['lt.locked']) clear();
+      if ((area === 'local' && changes['lt.locked']) || (area === 'session' && changes['lt.reset'])) clear();
     };
     chrome.storage.onChanged.addListener(invalidate);
     window.addEventListener('blur', clear);

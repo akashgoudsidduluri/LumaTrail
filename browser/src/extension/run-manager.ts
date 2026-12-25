@@ -791,6 +791,8 @@ export class RunManager {
     await deleteKeepingChoices(async () => {
       for (const c of await listConversations()) await this.#delete(c.id, false);
       await deleteEverything();
+      await chrome.storage.session.set({ 'lt.reset': crypto.randomUUID() });
+      await chrome.storage.session.remove(['lt.connector.gmail', 'lt.connector.drive', 'lt.connector.github']);
       await clearShortcuts();
       // The old conversations go first: with them still there and the upgrade record gone, a worker start in between
       // would run the move again.
@@ -1164,7 +1166,15 @@ export class RunManager {
       await controller.closeSession(session);
     }
     const data = result.ok ? (result as { data?: { base64?: string; mimeType?: string } }).data : undefined;
-    if (!data?.base64) return say('This tab cannot be captured: Chrome does not let extensions capture its own pages.');
+    if (!data?.base64) {
+      if (
+        'error' in result &&
+        result.error?.code === 'CAPTURE_FAILED' &&
+        result.error.message.includes('sensitive sign-in')
+      )
+        return say('Screenshot blocked on a sensitive sign-in page. Finish the private step on the site.');
+      return say('This tab could not be captured. Check the page and your site permissions.');
+    }
     const mimeType = data.mimeType ?? 'image/png';
     const bytes = Uint8Array.from(atob(data.base64), c => c.charCodeAt(0));
     const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);

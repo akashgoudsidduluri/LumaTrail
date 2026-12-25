@@ -85,7 +85,12 @@ defineCheck({
       const status = async () => (await panel(id, 'read')).status;
       await scriptReplies([{ text: 'Slow again', delayMs: 4000 }, { text: 'Carried on after Stop.' }]);
       await panel(id, 'type-send', { text: 'Work on it' });
-      await sleep(400);
+      // Consent and tab attachment may take longer than a fixed sleep. Stop only after the fixture has received the delayed request.
+      await until(
+        async () => JSON.stringify(await (await fetch('http://localhost:8787/__llm/requests')).json()),
+        requests => requests.includes('Work on it'),
+        'delayed request reached the fixture',
+      );
       const working = await panel(id, 'read');
       report.noTakeOver =
         (working.disabled?.includes('History') ?? false) &&

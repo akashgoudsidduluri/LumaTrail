@@ -36,6 +36,24 @@ defineCheck({
       await panel(id, 'click', { label: 'Add' });
       await sleep(100);
       await panel(id, 'click', { label: 'Screenshot of this tab' });
+      // The first fixture has a password field. Refuse it before testing a safe page.
+      let blocked = false;
+      for (let i = 0; i < 30; i++) {
+        await sleep(150);
+        const state = await panel(id, 'read');
+        if (state.chipImages) throw Error('Captured a sensitive fixture');
+        if (state.body.includes('Screenshot blocked on a sensitive sign-in page')) {
+          blocked = true;
+          break;
+        }
+      }
+      if (!blocked) throw Error('Missing sign-in refusal');
+      await chrome.tabs.update(id, { url: FIXTURE_ORIGIN + '/controls.html' });
+      await waitForLoad(id);
+      await sleep(500);
+      await panel(id, 'click', { label: 'Add' });
+      await sleep(100);
+      await panel(id, 'click', { label: 'Screenshot of this tab' });
       let read = await panel(id, 'read');
       for (let i = 0; i < 30 && !read.chipImages; i++) {
         await sleep(200);
@@ -58,6 +76,7 @@ defineCheck({
       await sleep(200);
       const after = await panel(id, 'read');
       const report = {
+        signInBlocked: blocked,
         chipThumbnail: (chip.thumbnail ?? 0) > 0,
         chipNamed: chip.named,
         userImageSent: /image_url/.test(first) && first.includes('The following image shows a file the user attached'),

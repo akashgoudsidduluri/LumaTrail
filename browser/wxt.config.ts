@@ -79,6 +79,13 @@ export default defineConfig({
       wxt.config.imports.imports = [];
     },
     'build:manifestGenerated': (_wxt, manifest) => {
+      const google = process.env.LUMATRAIL_GOOGLE_CLIENT_ID;
+      if (!reader && google) {
+        if (!/^\d+-[a-z0-9-]+\.apps\.googleusercontent\.com$/.test(google))
+          throw Error('Invalid Google extension client ID');
+        manifest.permissions = [...(manifest.permissions ?? []), 'identity'];
+        manifest.oauth2 = { client_id: google, scopes: [] };
+      }
       if (reader) {
         delete manifest.default_locale;
         delete manifest.commands;

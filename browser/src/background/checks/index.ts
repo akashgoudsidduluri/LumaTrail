@@ -13,6 +13,7 @@ import './panel-cards';
 import './panel-tabs';
 import './panel-run';
 import './public-plan';
+import './public-connector';
 import './public-discovery';
 import './public-goal';
 import './page-border';

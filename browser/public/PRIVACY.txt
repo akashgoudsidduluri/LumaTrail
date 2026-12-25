@@ -1,6 +1,6 @@
 # LumaTrail privacy notes
 
-LumaTrail 0.7.0 · See NOTICE.txt in the extension package for source attribution.
+LumaTrail 0.8.0 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 
@@ -71,3 +71,25 @@ Run records can include tool arguments and page data. Removing local records can
 anything already sent to a provider. For an isolated trial, remove the test profile after use.
 The release configuration disables upstream analytics and the uninstall survey.
 This build has no independent data-loss prevention service or audited credential store.
+
+## Local controls and connectors in the Agent build
+
+Settings → Memory stores preference profiles as plain local copies. Applying one
+replaces active custom instructions across chats. Clear active separately.
+Locked logins are an experimental manual test store. Web Crypto encrypts origin,
+username and password with a separate passphrase per record. Entry IDs and counts
+remain visible. No autofill, recovery or model tool has access. Use a browser
+password manager for real credentials. A detected sensitive sign-in screen blocks
+agent screenshots. Detection can miss fields and pages can change during capture.
+A secret-field handover releases that tab from its run. Check the address bar
+yourself. The agent can see page content again when you give the tab back.
+
+Settings → Connectors contacts providers only on your request. A public repository
+check sends the repository name to api.github.com. A GitHub device login uses
+github.com. Configured Google builds use Chrome Identity and the Gmail and Drive
+APIs. Each connector has separate consent and a new encrypted browser-session
+entry. Local access lasts up to 30 minutes. Encrypted data can remain in the session
+after expiry until Settings is opened again. Results stay in the current view.
+Local disconnect and Delete everything do not revoke provider permissions. Revoke
+those separately with the provider. No model receives these results automatically.
+The standalone Reader includes none of these controls.
