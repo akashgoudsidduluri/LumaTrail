@@ -4,10 +4,11 @@ import { createStorage } from '@src/store/storage';
 import { useStorage } from '@src/ui/hooks';
 import { SettingsCard } from './SettingsCard';
 
+const emptyEntries: Envelope[] = [];
 const records = createStorage<Envelope[]>('lt.locked', [], { liveUpdate: true });
 const field = 'min-w-0 rounded-lg border border-nb-border bg-nb-bg px-3 py-2';
 export function LockedLogins() {
-  const entries = useStorage(records, []);
+  const entries = useStorage(records, emptyEntries);
   const [open, setOpen] = useState<Login | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');

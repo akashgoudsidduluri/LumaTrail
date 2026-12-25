@@ -798,6 +798,7 @@ export class RunManager {
       await chrome.storage.local.remove([
         'nb.settings',
         'lt.locked',
+        'lt.profiles',
         'nb.providers',
         'nb.keys',
         'nb.siteRules',
