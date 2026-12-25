@@ -1,22 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { isBlockedSite } from '@src/browser-control';
-import { siteRulesStorage } from '@src/store/settings';
+import { permit } from '../connectors/permit';
+import { active, currentWatch, startWatch, watchKey, writeWatch, type Watch } from '../connectors/watch';
 import { github, google } from '../connectors/oauth';
 import { ids, key, protect, readOnce, readPublic, services, type Service, type Stored } from '../connectors/read';
 import { SettingsCard } from './SettingsCard';
 
 const field = 'min-w-0 rounded-lg border border-nb-border bg-nb-bg px-3 py-2';
 const button = 'self-start rounded-lg bg-nb-accent px-4 py-2 font-medium text-white disabled:opacity-50';
-async function permit(url: string) {
-  const rules = await siteRulesStorage.get();
-  if (
-    isBlockedSite(
-      url,
-      Object.keys(rules).filter(site => rules[site].rule === 'block'),
-    )
-  )
-    throw Error('Blocked');
-}
 function Results({ rows }: { rows: string[] }) {
   return (
     <ul aria-live="polite" className="divide-y divide-nb-border">
@@ -31,6 +21,21 @@ function Results({ rows }: { rows: string[] }) {
 function PublicCheck() {
   const [rows, show] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [baseline, setBaseline] = useState<{ name: string; push: string }>();
+  const [watch, setWatch] = useState<Watch>();
+  useEffect(() => {
+    const refresh = () => void currentWatch().then(setWatch);
+    const onChange = (c: Record<string, unknown>, a: string) => {
+      if (a === 'local' && c[watchKey]) refresh();
+    };
+    chrome.storage.onChanged.addListener(onChange);
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    return () => {
+      clearInterval(timer);
+      chrome.storage.onChanged.removeListener(onChange);
+    };
+  }, []);
   const controller = useRef<AbortController>();
   useEffect(() => () => controller.current?.abort(), []);
   return (
@@ -47,7 +52,9 @@ function PublicCheck() {
           const repo = String(new FormData(e.currentTarget).get('repo')).trim();
           controller.current = new AbortController();
           try {
-            show(await readPublic(repo, permit, controller.current.signal));
+            const data = await readPublic(repo, permit, controller.current.signal);
+            setBaseline(data);
+            show([data.name, 'Default branch · ' + data.branch, 'Last push · ' + data.push]);
           } catch {
             show([
               'Unable to verify that public repository. Check the name, site permissions and GitHub availability.',
@@ -71,6 +78,32 @@ function PublicCheck() {
         </button>
       </form>
       <Results rows={rows} />
+      {watch ? (
+        <div className="mt-3 rounded-lg border border-nb-border p-3 text-sm">
+          <p className="font-medium">
+            {watch.repo} · {active(watch, Date.now()) ? 'Watching hourly' : 'Watch ended'}
+          </p>
+          <p>
+            Last check {new Date(watch.last).toLocaleString()} · {watch.attempts} scheduled checks
+          </p>
+          <p>Last known push {watch.push}</p>
+          {watch.changed && <p>Change detected {new Date(watch.changed).toLocaleString()}</p>}
+          {watch.failed && <p>Latest check failed or was blocked. Showing the last verified result.</p>}
+          <button className="mt-2 underline" onClick={() => void writeWatch(undefined, watch.id)}>
+            Stop and delete watch
+          </button>
+        </div>
+      ) : baseline && rows.length === 3 ? (
+        <div className="mt-2 text-sm">
+          <p>
+            Optional watch sends this public repository name to api.github.com hourly for up to 24 hours while Chrome
+            runs. Results stay here. No account or model access.
+          </p>
+          <button className={field + ' mt-2'} onClick={() => void writeWatch(startWatch(baseline.name, baseline.push))}>
+            Watch pushes for 24 hours
+          </button>
+        </div>
+      ) : null}
     </SettingsCard>
   );
 }

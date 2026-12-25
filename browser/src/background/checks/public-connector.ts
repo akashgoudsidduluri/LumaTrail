@@ -26,11 +26,22 @@ defineCheck({
           const tab = await chrome.tabs.get(view.id!);
           if (!tab.active || (tab.url !== view.url && tab.url !== chrome.runtime.getURL('/options.html#connectors')))
             throw Error('Settings moved');
+          const start = await options('click', { label: 'Watch pushes for 24 hours' });
+          await sleep(800);
+          const name = 'lumatrail-public-push';
+          const alarm = await chrome.alarms.get(name);
+          if (!start.ok || alarm?.periodInMinutes !== 60) throw Error('No hourly watch');
+          const image = await chrome.tabs.captureVisibleTab(view.windowId, { format: 'png' });
+          await options('click', { label: 'Stop and delete watch' });
+          await sleep(600);
+          if ((await chrome.alarms.get(name)) || (await chrome.storage.local.get('lt.publicPush'))['lt.publicPush'])
+            throw Error('Watch survived removal');
           return {
+            hourlyWatchCreatedAndRemoved: true,
             url,
             verified: true,
             anonymous: true,
-            image: await chrome.tabs.captureVisibleTab(view.windowId, { format: 'png' }),
+            image,
           };
         }
       }

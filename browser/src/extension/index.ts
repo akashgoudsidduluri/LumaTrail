@@ -1,6 +1,7 @@
 // Modified by LumaTrail. See public/NOTICE.txt.
 // The product's wiring in the service worker. Listener registration stays synchronous at worker start.
 import './panel';
+import './push-watch';
 import { addFirstShortcuts } from './first-run';
 import { listenForPanels } from './panel-port';
 import { RunManager } from './run-manager';

@@ -4,6 +4,7 @@
 import { AgentLoop, REASONING_DROPPED, STOPPED_BY_USER, STOPPED_NOTE } from '@src/agent/loop';
 import type { LoopEnd } from '@src/agent/loop';
 import type { HostPort } from '@src/agent/ports';
+import { writeWatch } from '../connectors/watch';
 import type { Session, UserStepDetails } from '@src/browser-control';
 import { agentSystemPrompt } from '@src/agent/prompt';
 import { validEngine } from '@src/agent/search';
@@ -791,6 +792,7 @@ export class RunManager {
     await deleteKeepingChoices(async () => {
       for (const c of await listConversations()) await this.#delete(c.id, false);
       await deleteEverything();
+      await writeWatch();
       await chrome.storage.session.set({ 'lt.reset': crypto.randomUUID() });
       await chrome.storage.session.remove(['lt.connector.gmail', 'lt.connector.drive', 'lt.connector.github']);
       await clearShortcuts();

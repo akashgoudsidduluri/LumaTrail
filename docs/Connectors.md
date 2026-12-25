@@ -57,3 +57,13 @@ It is independent of the final autonomous task benchmark. For signed-in proof,
 record only provider, scope, consent outcome, row count and time. Verify refusal,
 one allowed read, expiry, disconnect, and the absence of tokens and results from
 chat, exports and model calls. Never publish OAuth codes or private screenshots.
+
+## Optional public push watch
+
+After verifying a public GitHub repository, choose **Watch pushes for 24 hours**.
+One repository can be active at once. The agent checks its public push timestamp
+hourly for up to 23 additional requests over 24 hours. The initial check is the
+baseline. Site blocks and failed requests count toward the limit. Chrome can
+delay alarms while sleeping. Missed checks are skipped. View the last known push,
+change time and failure status in Connectors. Stop and delete removes the local
+record and alarm. No model, private account or background page is involved.

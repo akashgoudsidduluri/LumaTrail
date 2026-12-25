@@ -93,3 +93,7 @@ after expiry until Settings is opened again. Results stay in the current view.
 Local disconnect and Delete everything do not revoke provider permissions. Revoke
 those separately with the provider. No model receives these results automatically.
 The standalone Reader includes none of these controls.
+
+A separate opt-in watch repeats a public GitHub repository check hourly for up
+to 24 hours. Its name, push timestamp and check status are stored locally until
+you stop and delete it. No signed-in connector runs on a schedule.

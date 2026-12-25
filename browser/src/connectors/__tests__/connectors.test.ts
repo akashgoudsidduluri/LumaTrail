@@ -122,7 +122,7 @@ it('rejects private repository results and keeps public requests anonymous', asy
       Response.json({ private: false, full_name: 'A/B', default_branch: 'main', pushed_at: '2026-01-01' }),
     );
   vi.stubGlobal('fetch', fn);
-  expect((await readPublic('a/b', allow, signal))[0]).toBe('A/B');
+  expect((await readPublic('a/b', allow, signal)).name).toBe('A/B');
   expect(fn.mock.calls[0][1].headers).toBeUndefined();
   expect(fn.mock.calls[0][1].credentials).toBe('omit');
 });

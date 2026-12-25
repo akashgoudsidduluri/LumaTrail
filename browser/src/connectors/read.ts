@@ -127,9 +127,7 @@ export async function readPublic(repo: string, permit: Permit, signal: AbortSign
   const row = await response.json();
   if (row.private !== false || cleanName(row.full_name).toLowerCase() !== repo.toLowerCase())
     throw Error('Unexpected repository');
-  return [
-    cleanName(row.full_name),
-    'Default branch · ' + cleanName(row.default_branch),
-    'Last push · ' + cleanName(row.pushed_at),
-  ];
+  const push = cleanName(row.pushed_at);
+  if (!Number.isFinite(Date.parse(push))) throw Error('Invalid push timestamp');
+  return { name: cleanName(row.full_name), branch: cleanName(row.default_branch), push };
 }
