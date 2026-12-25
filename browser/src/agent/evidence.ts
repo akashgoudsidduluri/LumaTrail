@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // LumaTrail. Only consume structured, already masked results from the browser layer.
 import { quote, siteOf } from '@src/browser-control';
 import type { Result } from '@src/browser-control';
@@ -111,6 +112,7 @@ export class Evidence {
       lines.push(
         'No matches in this slice. Try other terms, another offset or a better source. This does not establish absence.',
       );
+    const previous = this.#sources.size;
     for (const hit of hits) {
       if (this.#sources.size >= MAX_SOURCES) {
         lines.push('Source limit reached. Use previous citations or finish partial.');
@@ -129,7 +131,7 @@ export class Evidence {
       this.#sources.set(id, source);
       lines.push(`[[cite:${id}]] · offset ${source.offset}`, block);
     }
-    return { ok: true, text: lines.join('\n') };
+    return { ok: true, text: lines.join('\n'), data: { tabId: tab, matches: this.#sources.size - previous } };
   }
 
   /** Only the extension writes the excerpt list. Page text stays quoted and inert in Markdown. */

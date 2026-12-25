@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Plain-language rows of the activity block, built from the call's arguments and the layer's receipt. Page strings are
 // kept as the layer quoted them («…») and rendered as text.
 import type { ToolRow } from '@src/ui/protocol';
@@ -44,6 +45,7 @@ const LABELS: Record<string, MessageKey> = {
   upload: 'act.upload',
   read_attachment: 'act.readAttachment',
   save_file: 'act.saveFile',
+  plan: 'act.plan',
 };
 
 const ALLOWED: Record<string, MessageKey> = {

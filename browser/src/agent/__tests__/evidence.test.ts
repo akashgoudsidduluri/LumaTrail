@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 import { describe, expect, it } from 'vitest';
 import { Evidence, passages } from '../evidence';
 import { FakeLayer, ok } from '../testing/fake-layer';
@@ -29,7 +30,7 @@ describe('focused reading', () => {
     const e = new Evidence();
     const first = await e.read(layer({ partial: true, remaining: 22 }), { focus: 'Copper' }, signal);
     const second = await e.read(layer({ origin: 'https://other.example', tabId: 45 }), { focus: 'Copper' }, signal);
-    expect(first.data).toBeUndefined();
+    expect(first.data).toEqual({ tabId: 13, matches: 1 });
     expect(first.text).not.toContain('unselected material');
     expect(first.text).toContain('More text at offset 22');
     const a = idOf(first.text),

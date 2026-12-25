@@ -453,3 +453,84 @@ describe('a page prompt dialog left open by a call', () => {
     expect(layer.calls.some(x => x.tool === 'handle_dialog')).toBe(false);
   });
 });
+
+describe('LumaTrail plan checkpoints', () => {
+  const plan = (input: Record<string, unknown>, id: string) => call('plan', input, id);
+  const start = plan(
+    {
+      action: 'start',
+      steps: [
+        { goal: 'Check version', check: 'inspect', tabId: 1 },
+        { goal: 'Save report', check: 'save' },
+      ],
+    },
+    'begin',
+  );
+  const advance = (id: string) => plan({ action: 'advance' }, id);
+  const save = (id: string) =>
+    call('save_file', { filename: 'notes.txt', mimeType: 'text/plain', content: 'notes' }, id);
+  const inspect = call('read', {}, 'read');
+  const layer = () =>
+    new FakeLayer({ read: () => ok('Current version', { data: { content: 'Version one', tabId: 1 } }) });
+  it('requires a reviewed earlier result, an in-order save and an explicit advance for each goal', async () => {
+    let saves = 0;
+    const { loop, c, scripted } = await setup(
+      [
+        { toolCalls: [start, save('early')] },
+        { toolCalls: [inspect, advance('premature')] },
+        { toolCalls: [advance('next'), save('file')] },
+        { toolCalls: [save('duplicate')] },
+        { toolCalls: [advance('finish'), ...done().toolCalls] },
+      ],
+      layer(),
+      {
+        agentTool: async () => {
+          saves++;
+          return { text: 'saved', isError: false };
+        },
+      },
+    );
+    expect((await loop.run()).outcome).toBe('success');
+    expect(saves).toBe(1);
+    const out = await results(c.id);
+    expect(out.early).toContain('Nothing saved');
+    expect(out.duplicate).toContain('Nothing saved');
+    expect(out.premature).toMatch(/^skipped/);
+    expect(loop.guards.state.plan?.steps.map(s => s.completedBy)).toEqual(['read', 'save_file']);
+    expect(JSON.stringify(scripted.calls[2].prompt)).toContain('Review the read result');
+  });
+  it('retains the goal, requires new evidence after revision, and refuses unfinished success', async () => {
+    const { loop, c } = await setup(
+      [
+        { toolCalls: [start, inspect] },
+        { toolCalls: [plan({ action: 'revise', approach: 'Compare release notes' }, 'revise')] },
+        { toolCalls: [advance('bad')] },
+        done('first'),
+        done('again'),
+      ],
+      layer(),
+    );
+    expect((await loop.run()).outcome).toBe('partial');
+    expect((await results(c.id)).bad).toContain('No eligible result');
+    expect(loop.guards.state.plan?.steps[0]).toMatchObject({
+      goal: 'Check version',
+      approach: 'Compare release notes',
+    });
+  });
+  it('carries checkpoint state to a resumed loop and cannot finish through plain text', async () => {
+    const first = await setup(
+      [
+        { toolCalls: [start, inspect] },
+        { toolCalls: [advance('next')] },
+        { toolCalls: [call('done', { outcome: 'partial', summary: 'Pending' }, 'partial')] },
+      ],
+      layer(),
+    );
+    await first.loop.run();
+    const second = await setup([{ text: 'finished' }, { text: 'finished' }], layer(), {
+      restore: { guards: first.loop.guards.state, debt: [] },
+    });
+    expect((await second.loop.run()).outcome).toBe('partial');
+    expect(JSON.stringify(second.scripted.calls[0].prompt)).toContain('Plan step 2/2');
+  });
+});

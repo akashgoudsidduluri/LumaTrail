@@ -17,6 +17,7 @@ import { note, RunWriter, storedResult } from './records';
 import { clearsDebt, createsDebt, debtLabel, refusal, unverifiedLines } from './completion';
 import type { DebtEntry } from './completion';
 import { reassess, uncertainDelivery } from './adapt';
+import { changePlan, observeStep, pendingStep, planStatus } from './plan';
 import { Guards } from './guards';
 import { Evidence, NEED_CITATION } from './evidence';
 import { contextThreshold, elisionChunk, hardLimit, planElision } from './elision';
@@ -400,7 +401,7 @@ export class AgentLoop {
       if (seen !== undefined && seen !== tab.url) changed.push({ tabId: tab.tabId, url: tab.url });
       this.#seen.set(tab.tabId, tab.url);
     }
-    return browserState({
+    const state = browserState({
       now: this.options.now?.() ?? new Date(),
       timeZone: this.options.timeZone,
       mode: this.options.mode?.() ?? 'ask',
@@ -408,6 +409,8 @@ export class AgentLoop {
       tabInfo: id => this.options.layer.tabInfo(id),
       changed,
     });
+    const plan = this.guards.state.plan;
+    return plan ? state + '\n' + note(planStatus(plan)) : state;
   }
 
   /**
@@ -532,6 +535,20 @@ export class AgentLoop {
         kind,
         isError: true,
         text: 'Delivery of an earlier action is unknown. Only inspect the outcome or finish as partial. Never replay the action.',
+      };
+    }
+    const plan = this.guards.state.plan;
+    if (
+      call.toolName === 'save_file' &&
+      plan &&
+      plan.steps.some(s => s.check === 'save') &&
+      (pendingStep(plan)?.check !== 'save' || plan.observed)
+    ) {
+      return {
+        call,
+        kind,
+        isError: true,
+        text: 'Nothing saved. Only save at an open file step. Review completed downloads rather than repeating them.',
       };
     }
     if (call.toolName === 'tabs' && args.action === 'close') {
@@ -716,6 +733,13 @@ export class AgentLoop {
       const reason = 'An earlier action had uncertain delivery. Verify its outcome before continuing.';
       return { call, kind, text: reason, isError: true, done: { outcome: 'partial', summary: reason } };
     }
+    const plan = this.guards.state.plan;
+    if (outcomeArg === 'success' && plan && pendingStep(plan)) {
+      const text = 'Plan unfinished. ' + planStatus(plan);
+      if (++this.#doneRefusals >= 2)
+        return { call, kind, text, isError: true, done: { outcome: 'partial', summary: text } };
+      return { call, kind, isError: true, text };
+    }
     if (outcomeArg === 'success' && this.guards.state.saveIncomplete) {
       const reason = 'A file save did not complete. Check Downloads before trying again.';
       return { call, kind, text: reason, isError: true, done: { outcome: 'partial', summary: reason } };
@@ -780,7 +804,8 @@ export class AgentLoop {
         !this.#mutated &&
         !this.guards.state.uncertain &&
         !this.guards.state.needsEvidence &&
-        !this.guards.state.saveIncomplete
+        !this.guards.state.saveIncomplete &&
+        !pendingStep(this.guards.state.plan)
       )
         return { status: 'done', outcome: 'success', usage: this.#usage, turns: this.#turns };
       // Plain text after a mutation: one note, then partial.
@@ -789,11 +814,13 @@ export class AgentLoop {
         return { status: 'done', outcome: 'partial', usage: this.#usage, turns: this.#turns };
       }
       await this.writer.appNote(
-        this.guards.state.saveIncomplete
-          ? 'A file was not saved. Report partial and do not retry a declined save.'
-          : this.guards.state.needsEvidence
-            ? NEED_CITATION
-            : 'you acted on a page in this run; finish with `done` and an honest outcome.',
+        this.guards.state.plan && pendingStep(this.guards.state.plan)
+          ? planStatus(this.guards.state.plan)
+          : this.guards.state.saveIncomplete
+            ? 'A file was not saved. Report partial and do not retry a declined save.'
+            : this.guards.state.needsEvidence
+              ? NEED_CITATION
+              : 'you acted on a page in this run; finish with `done` and an honest outcome.',
       );
       return null;
     }
@@ -1038,6 +1065,17 @@ export class AgentLoop {
   }
 
   async #record(outcome: CallOutcome): Promise<void> {
+    const plan = this.guards.state.plan;
+    if (plan && !outcome.skipped) {
+      const args = outcome.call.input as { tabId?: number } | undefined;
+      const tab =
+        outcome.result?.page?.tabId ??
+        (outcome.result?.data as { tabId?: number } | undefined)?.tabId ??
+        args?.tabId ??
+        this.#activeTab ??
+        undefined;
+      observeStep(plan, outcome.call.toolName, tab, outcome.isError || !!outcome.handover, outcome.result);
+    }
     await this.writer.toolResult(
       outcome.call.toolCallId,
       outcome.call.toolName,
@@ -1086,6 +1124,10 @@ export class AgentLoop {
         return outcomes;
       }
       const call = runnable[i];
+      if (call.toolName === 'plan' && i !== 0) {
+        await skipRest(i, 'skipped: review results first. Call plan first in the next reply.');
+        break;
+      }
       const kind = kindOf(call.toolName, (call.input ?? {}) as Record<string, unknown>);
       if (kind === 'read') {
         // Consecutive reads run in parallel.
@@ -1146,6 +1188,9 @@ export class AgentLoop {
     let outcome: CallOutcome;
     if (call.toolName === 'done') {
       outcome = await this.#judgeDone(call, kind, args);
+    } else if (call.toolName === 'plan') {
+      const result = changePlan(this.guards.state, args, this.#debt.length > 0 || !!this.guards.state.saveIncomplete);
+      outcome = { call, kind, result, isError: !result.ok, text: result.text };
     } else if (call.toolName === 'read' && args.focus !== undefined) {
       this.guards.state.needsEvidence = true;
       const result = await this.#evidence.read(this.options.layer, args, signal);

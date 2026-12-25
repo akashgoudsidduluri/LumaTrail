@@ -125,3 +125,65 @@ defineCheck({
     }
   },
 });
+
+defineCheck({
+  name: 'panel-plan',
+  title: 'A task plan tracks browser evidence',
+  description: 'A premature advance is refused, an alternative is chosen, then both steps appear in the panel.',
+  async run() {
+    await seedFixtureModel();
+    const page = await chrome.tabs.create({ url: FIXTURE_ORIGIN + '/focused-read.html', active: false });
+    await waitForLoad(page.id!);
+    const id = page.id!;
+    const view = await chrome.tabs.create({ url: chrome.runtime.getURL('/sidepanel.html#tab=' + id), active: true });
+    try {
+      await waitForLoad(view.id!);
+      await sleep(650);
+      const start = {
+        name: 'plan',
+        input: {
+          action: 'start',
+          steps: [
+            { goal: 'Read the exhibit guide', check: 'inspect' },
+            { goal: 'Confirm the lift location', check: 'confirm' },
+          ],
+        },
+      };
+      const advance = { name: 'plan', input: { action: 'advance' } };
+      await scriptReplies([
+        { toolCalls: [start] },
+        { toolCalls: [advance] },
+        {
+          toolCalls: [
+            { name: 'plan', input: { action: 'revise', approach: 'Read past the room list' } },
+            { name: 'read', input: { offset: 16500 } },
+          ],
+        },
+        { toolCalls: [advance, { name: 'wait', input: { text: 'southern lift' } }] },
+        {
+          toolCalls: [
+            advance,
+            { name: 'done', input: { outcome: 'success', summary: 'The southern lift is on level six.' } },
+          ],
+        },
+      ]);
+      await panel(id, 'type-send', {
+        text: 'Find the accessible route to the observatory and check the lift location.',
+      });
+      await waitForText(id, 'The southern lift is on level six.');
+      const body = (await panel(id, 'read')).body;
+      const requests = JSON.stringify(await (await fetch(FIXTURE_ORIGIN + '/__llm/requests')).json());
+      if (
+        !['Task plan', '2 / 2', 'Read the exhibit guide', 'Confirm the lift location', 'Read past the room list'].every(
+          s => body.includes(s),
+        ) ||
+        !requests.includes('Plan unchanged.')
+      )
+        throw Error(body.slice(0, 800));
+      return { passed: true, image: await chrome.tabs.captureVisibleTab(view.windowId, { format: 'png' }) };
+    } finally {
+      await chrome.tabs.remove(view.id!).catch(() => undefined);
+      await chrome.tabs.remove(id).catch(() => undefined);
+    }
+  },
+});

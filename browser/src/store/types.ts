@@ -182,7 +182,21 @@ export interface QueuedMessage {
   at: string;
 }
 
+export interface PlanStep {
+  goal: string;
+  check: 'inspect' | 'confirm' | 'save';
+  tabId?: number;
+  approach?: string;
+  completedBy?: string;
+}
+export interface TaskPlan {
+  steps: PlanStep[];
+  index: number;
+  observed?: string;
+}
+
 export interface GuardState {
+  plan?: TaskPlan;
   /** Preserve the read-only lock on resume when delivery is unknown. */
   uncertain?: boolean;
   /** A focused research answer needs citations. The excerpts themselves stay in the current loop. */

@@ -1,7 +1,9 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // The activity block: a status line for the run, "Thinking…", "Working…" or "Waiting for you…" with the time so far
 // while it works, then "Worked for 12s", which opens one row per tool call in plain language, with its status, the
 // effect when the page did not react, how a write was allowed, and on expanding, the arguments (typed values masked),
 // the receipt and the error hint. Page strings are text nodes only.
+import type { TaskPlan } from '@src/store/types';
 import { useEffect, useState } from 'react';
 import type { ToolRow } from '@src/ui/protocol';
 import { t } from '@src/ui/i18n';
@@ -68,6 +70,8 @@ function useNow(live: boolean): number {
  */
 export function Activity({ rows, phase, start, end }: { rows: ToolRow[]; phase?: Phase; start: number; end?: number }) {
   const [open, setOpen] = useState(false);
+  const latest = rows.findLast(row => row.tool === 'plan' && row.status === 'done');
+  const plan = (latest?.result as { data?: { plan?: TaskPlan } } | undefined)?.data?.plan;
   const now = useNow(!!phase);
   const time = elapsed((phase ? now : (end ?? start)) - start);
   const status = phase ? (
@@ -81,6 +85,38 @@ export function Activity({ rows, phase, start, end }: { rows: ToolRow[]; phase?:
   );
   return (
     <div className="flex flex-col gap-1" data-role="activity">
+      {plan && (
+        <section className="my-1 rounded-xl border border-nb-border bg-nb-bg p-3 text-xs" data-role="task-plan">
+          <div className="mb-2 flex items-center justify-between font-semibold">
+            <span>{t('act.plan')}</span>
+            <span className="tabular-nums text-nb-muted">
+              {plan.index} / {plan.steps.length}
+            </span>
+          </div>
+          <ol className="flex flex-col gap-2">
+            {plan.steps.map((step, i) => (
+              <li key={i} className="flex items-start gap-2" aria-current={i === plan.index ? 'step' : undefined}>
+                <span className={i < plan.index ? 'text-emerald-600 dark:text-emerald-400' : 'text-nb-muted'}>
+                  {i < plan.index ? '✓' : i + 1}
+                </span>
+                <div className="min-w-0 flex-1 break-words">
+                  <span className={i === plan.index ? 'font-semibold text-nb-fg' : 'text-nb-muted'}>{step.goal}</span>
+                  {step.approach && <div className="text-nb-muted">{step.approach}</div>}
+                </div>
+                <span className="rounded bg-nb-surface px-1.5 py-0.5 text-[10px] text-nb-muted">
+                  {t(
+                    step.check === 'inspect'
+                      ? 'act.inspectStep'
+                      : step.check === 'confirm'
+                        ? 'act.confirmStep'
+                        : 'act.saveStep',
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {rows.length ? (
         <button
           type="button"
