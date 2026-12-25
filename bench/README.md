@@ -35,3 +35,28 @@ corepack pnpm autorun eval --args '{"kind":"lmstudio","model":"lumatrail-bench",
 ```
 
 Stop the adapter with Ctrl+C. For the five-action condition omit `--choices` and change the port to 18234 in the evaluation command. CPU inference used two threads, greedy decoding and node-llama-cpp 3.22.5. Timing depends on the machine. Inspect `reports[0].result.success` in the generated evaluation JSON. The console line PASS eval only confirms that the runner finished. Historical intermediate versions are described here for transparency. Only the baseline and corrected field conditions are present in this source.
+
+## Optional public research trial
+
+Use the same isolated Linux setup, dependencies and weights as above. This separate trial makes real requests. Use only disposable Chrome for Testing profiles, public questions and a network isolated from private services. The loopback adapter has no authentication, logs the model decisions locally and accepts only the trial model name. Close it with Ctrl+C when finished. Do not use it with personal browsing or secrets.
+
+Start from the repository root in two shells. In the first, choose a mode. The command below asks the model to infer a public homepage. Remove `--homepage` for the Bing search trial.
+
+```sh
+cd bench
+node --test choices.test.mjs live-options.test.mjs
+node discovery.mjs /path/to/Qwen3-0.6B-Q8_0.gguf --homepage
+```
+
+In the second shell, wait for the first to print `ready` and run a question.
+
+```sh
+cd browser
+corepack pnpm autorun public-goal --args '{"live":true,"publicGoal":"What is Python? Find its definition on the official website."}' --timeout 160
+```
+
+The test creates a blank tab, selects Bing in the disposable profile, uses Ask mode and does not click approvals. Model screenshots are disabled. At the end the test saves the panel transcript and captures the panel and up to four HTTPS tabs for review under browser/fixtures/.results. Treat all output as private. The task can navigate to the wrong site. Stop if it asks for access or sign-in.
+
+The adapter supplies a short sequence of tools. In search mode the model generates a query, can reformulate it once and chooses among unique, related link titles. In homepage mode the model suggests a simple domain and focus terms. The adapter checks the landing host, allowing a www variant. Neither path verifies site ownership. The model extracts a quotation. The adapter accepts only a substring of one returned excerpt and attaches the corresponding citation. It can still quote irrelevant content.
+
+`RECORDED (ungraded)` means evidence was collected. Compare the question, actual destination, answer, citation and source excerpt. Reject unsupported, incomplete or irrelevant answers even when the agent reports success. Review [the trial history](../docs/Web-discovery.md) before comparing results.

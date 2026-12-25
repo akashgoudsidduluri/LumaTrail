@@ -1,3 +1,4 @@
+// Modified by LumaTrail. See public/NOTICE.txt.
 // Unattended run of the test extension's checks and scenarios, for development.
 //
 //   node fixtures/autorun.mjs <check>[,<check>...] [--args '<json>'] [--headful] [--no-build] [--timeout <s>]
@@ -105,7 +106,8 @@ chrome.stderr.on('data', chunk => {
 });
 
 autorunEvents.on('progress', report => {
-  console.log(`${report.ok ? 'PASS' : 'FAIL'} ${report.name} (${report.durationMs} ms)`);
+  const label = !report.ok ? 'FAIL' : report.name === 'public-goal' ? 'RECORDED (ungraded)' : 'PASS';
+  console.log(`${label} ${report.name} (${report.durationMs} ms)`);
   if (!report.ok) console.log(report.error);
 });
 

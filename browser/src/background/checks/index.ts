@@ -13,6 +13,7 @@ import './panel-tabs';
 import './panel-run';
 import './public-plan';
 import './public-discovery';
+import './public-goal';
 import './page-border';
 import './restart-restore';
 import './panel-runs';

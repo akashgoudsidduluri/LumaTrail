@@ -1,0 +1,370 @@
+{
+  "description": "Public development trials, changing protocols. See Web-discovery.md. Only destination origins retained.",
+  "model": "Qwen3 0.6B Q8_0, CPU, local evaluation adapter",
+  "trials": [
+    {
+      "id": "a",
+      "goal": "What is the Rust programming language designed for? Cite the official site.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 9301,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No suitable live link found."
+    },
+    {
+      "id": "b",
+      "goal": "What is the Rust programming language designed for? Cite the official site.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 7157,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No suitable live link found."
+    },
+    {
+      "id": "c",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 12780,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No suitable live link found."
+    },
+    {
+      "id": "d",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 9491,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No suitable live link found."
+    },
+    {
+      "id": "e",
+      "goal": "What is the Rust programming language designed for? Cite the official site.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 9483,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No suitable live link found."
+    },
+    {
+      "id": "f",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 3,
+      "elapsedMs": 10512,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "Could not confirm a source beyond the search results."
+    },
+    {
+      "id": "g",
+      "goal": "What is the purpose of the Blender software? Use its official site.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 3,
+      "elapsedMs": 11917,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "Could not confirm a source beyond the search results."
+    },
+    {
+      "id": "h",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.bing.com",
+        "https://www.online-python.com"
+      ],
+      "turns": 4,
+      "elapsedMs": 24633,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No supporting passage selected."
+    },
+    {
+      "id": "i",
+      "goal": "What is the purpose of the Blender software? Use its official site.",
+      "origins": [
+        "https://www.bing.com",
+        "https://www.staging.blender.org"
+      ],
+      "turns": 4,
+      "elapsedMs": 13980,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No supporting passage selected."
+    },
+    {
+      "id": "j",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 8441,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No unique link label available."
+    },
+    {
+      "id": "k",
+      "goal": "What does the Wikimedia Foundation do? Cite the organization.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 14567,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No unique link label available."
+    },
+    {
+      "id": "l",
+      "goal": "What is the purpose of the LibreOffice software suite? Cite its developer.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 11522,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search development",
+      "reason": "No suitable live link found."
+    },
+    {
+      "id": "m",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 3,
+      "elapsedMs": 13971,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search with reformulation",
+      "reason": "No unique relevant link was available."
+    },
+    {
+      "id": "n",
+      "goal": "What is Mozilla Firefox? Cite the official site.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 3,
+      "elapsedMs": 12366,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search with reformulation",
+      "reason": "No unique relevant link was available."
+    },
+    {
+      "id": "o",
+      "goal": "What is Git? Use the official project website as evidence.",
+      "origins": [
+        "https://www.bing.com"
+      ],
+      "turns": 3,
+      "elapsedMs": 12131,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "search with reformulation",
+      "reason": "No unique relevant link was available."
+    },
+    {
+      "id": "p",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.python.org"
+      ],
+      "turns": 2,
+      "elapsedMs": 5784,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "strict homepage redirect",
+      "reason": "Could not verify the opening of a homepage."
+    },
+    {
+      "id": "q",
+      "goal": "What does the Wikimedia Foundation do? Cite the organization.",
+      "origins": [
+        "https://www.wikimedia.org"
+      ],
+      "turns": 2,
+      "elapsedMs": 5774,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "strict homepage redirect",
+      "reason": "Could not verify the opening of a homepage."
+    },
+    {
+      "id": "r",
+      "goal": "What is Git? Use the official project website as evidence.",
+      "origins": [
+        "https://about.gitlab.com"
+      ],
+      "turns": 2,
+      "elapsedMs": 9407,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "strict homepage redirect",
+      "reason": "Could not verify the opening of a homepage."
+    },
+    {
+      "id": "s",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.python.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 11758,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage excerpt selection",
+      "reason": "No supporting passage selected."
+    },
+    {
+      "id": "t",
+      "goal": "What is the purpose of LibreOffice? Cite the official project.",
+      "origins": [
+        "https://www.libreoffice.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 10150,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage excerpt selection",
+      "reason": "No supporting passage selected."
+    },
+    {
+      "id": "u",
+      "goal": "What is the purpose of Wikipedia? Cite its own description.",
+      "origins": [
+        "https://www.wikipedia.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 8635,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage excerpt selection",
+      "reason": "No supporting passage selected."
+    },
+    {
+      "id": "v",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.python.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 11852,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage excerpt selection",
+      "reason": "No supporting passage selected."
+    },
+    {
+      "id": "w",
+      "goal": "What is Python? Find its definition on the official website.",
+      "origins": [
+        "https://www.python.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 14312,
+      "reportedOutcome": "success",
+      "review": "verified",
+      "condition": "homepage quotation repeat",
+      "quote": "Python is a programming language that lets you work quickly and integrate systems more effectively."
+    },
+    {
+      "id": "x",
+      "goal": "What is the purpose of LibreOffice? Cite the official project.",
+      "origins": [
+        "https://www.libreoffice.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 12385,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage quotation repeat",
+      "reason": "No readable excerpts."
+    },
+    {
+      "id": "y",
+      "goal": "What is the purpose of Wikipedia? Cite its own description.",
+      "origins": [
+        "https://www.wikipedia.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 16898,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage quotation repeat",
+      "reason": "Could not verify the quote in an excerpt."
+    },
+    {
+      "id": "za",
+      "goal": "What is Debian? Quote the official website.",
+      "origins": [
+        "https://www.debian.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 24199,
+      "reportedOutcome": "success",
+      "review": "verified",
+      "condition": "homepage quotation new topic",
+      "quote": "Debian is a complete Free Operating System!"
+    },
+    {
+      "id": "zb",
+      "goal": "What is Inkscape? Use the official website.",
+      "origins": [
+        "https://inkscape.org"
+      ],
+      "turns": 3,
+      "elapsedMs": 17419,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage quotation new topic",
+      "reason": "Could not verify the quote in an excerpt."
+    },
+    {
+      "id": "zc",
+      "goal": "What is PostgreSQL? Cite its own definition.",
+      "origins": [],
+      "turns": 1,
+      "elapsedMs": 3232,
+      "reportedOutcome": "partial",
+      "review": "incomplete",
+      "condition": "homepage quotation new topic",
+      "reason": "No public homepage identified."
+    }
+  ]
+}
