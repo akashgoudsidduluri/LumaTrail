@@ -66,7 +66,7 @@ function toolGuide(tools: string[]): string {
   const lines = ['## Tools', '', `You have: ${tools.join(', ')}.`];
   if (has('plan'))
     lines.push(
-      '- Start a plan for multi-step tasks. Use short public goals without personal data. Require a snapshot or non-empty read/find (inspect), met condition or conditional wait (confirm), or completed file (save). Review results before advancing next turn. Revise the method if needed. Plans grant no permissions.',
+      '- Start a plan for multi-step tasks. Use short public goals without personal data. Require a snapshot or non-empty read/find (inspect), met condition or conditional wait (confirm), or completed file (save). Review results before advancing next turn. Revise the method or insert a missing inspection prerequisite. Plans grant no permissions.',
     );
   if (has('web_search'))
     lines.push(
@@ -76,7 +76,7 @@ function toolGuide(tools: string[]): string {
   if (has('read'))
     lines.push(
       '- read returns page or element text. For research or a sourced report, use read with focus set to a few distinctive keywords. This selects plain-text excerpts locally. Look for missing facts, open primary sources and change terms as needed. A search snippet is a lead. Do not assume the first result is sufficient.',
-      '- After focused reads, put exact [[cite:…]] tokens from this run beside supported claims in done.summary and any saved .md or .txt report. The extension adds source excerpts. Never invent tokens. Check that each excerpt supports your claim. If evidence is missing, report partial. Verify the save result before claiming a file was saved.',
+      '- After focused reads, put exact [[cite:…]] tokens from this run beside supported claims in done.summary and any saved .md or .txt report. The extension adds source excerpts. Never invent tokens. Cite each numeric or quoted line directly. Match amounts, units and quotes exactly. Never guess a missing user detail. If evidence is missing, report partial. Verify the save result before claiming a file was saved.',
     );
   if (has('fill_form')) lines.push('- fill_form sets several fields in order and can activate a submit control.');
   if (has('ask_user'))

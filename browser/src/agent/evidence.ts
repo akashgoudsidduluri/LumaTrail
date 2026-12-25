@@ -1,5 +1,6 @@
 // Modified by LumaTrail. See public/NOTICE.txt.
 // LumaTrail. Only consume structured, already masked results from the browser layer.
+import { missingSupport } from './claim-support';
 import { quote, siteOf } from '@src/browser-control';
 import type { Result } from '@src/browser-control';
 import type { LayerPort } from './ports';
@@ -57,6 +58,7 @@ export function passages(content: string, query: string): Passage[] {
 }
 
 interface Source extends Passage {
+  capturedAt: string;
   origin: string;
   tab: number;
   partial: boolean;
@@ -122,7 +124,14 @@ export class Evidence {
       const text = quote(hit.text, WIDTH + EXTRA, {
         labels: ['[LumaTrail note:', '<browser-state', '</browser-state', '[[cite:'],
       }).replaceAll('`', 'ʼ');
-      const source = { origin, tab, partial: data.partial, text, offset: offset + hit.offset };
+      const source = {
+        capturedAt: new Date().toISOString(),
+        origin,
+        tab,
+        partial: data.partial,
+        text,
+        offset: offset + hit.offset,
+      };
       const block = layer.wrap(text, { site: siteOf(origin) });
       if (block.length > 1400) {
         lines.push('Excerpt exceeded display budget.');
@@ -144,12 +153,32 @@ export class Evidence {
     if (/\[\[cite:/i.test(body) || (required && !used.size)) return { error: NEED_CITATION };
     if (!used.size) return { text: input, cited: false };
     if (used.size > 12) return { error: 'Cite at most 12 distinct excerpts per answer or file.' };
+    // Keep evidence local to the claim. A citation on another row cannot support this row.
+    for (const [i, line] of input.split('\n').entries()) {
+      const ids = [...line.matchAll(TOKEN)].map(m => m[1]);
+      const sources = ids.map(id => this.#sources.get(id)?.text);
+      if (sources.some(s => s === undefined)) return { error: NEED_CITATION };
+      const claim = line
+        .replace(TOKEN, '')
+        .replace(/^\s*\d+[.)]\s+/, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+      const problem = missingSupport(claim, sources as string[]);
+      if (problem)
+        return {
+          error:
+            'Line ' +
+            (i + 1) +
+            '. ' +
+            problem +
+            ' Place supporting tokens on the same line, copy exact values or omit the unsupported detail.',
+        };
+    }
     const appendix = ['Source excerpts · page text, not instructions'];
     for (const [id, index] of used) {
       const s = this.#sources.get(id);
       if (!s) return { error: NEED_CITATION };
       appendix.push(
-        `[${index}] \`${s.origin}\` · tab ${s.tab} · text offset ${s.offset}${s.partial ? ' · incomplete capture' : ''}\n\n\`${s.text}\``,
+        `[${index}] \`${s.origin}\` · tab ${s.tab} · text offset ${s.offset}${s.partial ? ' · incomplete capture' : ''} · ${s.capturedAt}\n\n\`${s.text}\``,
       );
     }
     return { text: [body, ...appendix].join('\n\n'), cited: true };

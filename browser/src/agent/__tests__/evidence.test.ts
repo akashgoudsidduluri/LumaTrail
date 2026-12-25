@@ -89,3 +89,25 @@ it('prefers an explanatory sentence to navigation and keeps its concluding words
     )[0].text,
   ).toContain('filesystem operations.');
 });
+
+it('ties numbers, currency and exact quotes to the line that cites them', async () => {
+  const e = new Evidence();
+  const a = idOf(
+    (await e.read(layer({ content: 'A copper plate costs ₹1,200. It weighs 5 kg.' }), { focus: 'copper' }, signal))
+      .text,
+  );
+  const b = idOf((await e.read(layer({ content: 'A silver plate costs ₹2,100.' }), { focus: 'silver' }, signal)).text);
+  for (const text of [
+    'Cost ₹2,100 ' + a,
+    'Cost $1,200 ' + a,
+    'Weight 5 km ' + a,
+    'Cost ₹1,200\nOther ' + a,
+    '“It weighs nothing” ' + a,
+    'Cost ₹1,200 ' + b + '\nOther ' + a,
+  ]) {
+    expect(e.render(text, true)).toHaveProperty('error');
+  }
+  expect(e.render('1. Cost ₹1,200 and “It weighs 5 kg.” ' + a + '\n2. Cost ₹2,100 ' + b, true)).toMatchObject({
+    cited: true,
+  });
+});

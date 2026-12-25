@@ -10,13 +10,13 @@ export const PLAN_TOOL: AgentTool = {
   source: 'agent',
   group: 'working',
   description:
-    'Track multi-step goals. Call first in a reply. Start with steps, revise with approach, advance after reviewing evidence.',
+    'Track multi-step goals. Call first in a reply. Start with steps, revise approach, insert one prerequisite inspection before an open step, advance after evidence.',
   parameters: {
     type: 'object',
     additionalProperties: false,
     required: ['action'],
     properties: {
-      action: { type: 'string', enum: ['start', 'advance', 'revise'] },
+      action: { type: 'string', enum: ['start', 'advance', 'revise', 'insert'] },
       steps: {
         type: 'array',
         minItems: 1,
@@ -85,7 +85,24 @@ export function changePlan(state: GuardState, args: Record<string, unknown>, blo
     const plan = state.plan,
       step = pendingStep(plan);
     if (!plan || !step) return fail('No open step.');
-    if (args.action === 'revise') {
+    if (args.action === 'insert') {
+      if (blocked || plan.observed || plan.steps.length >= 8 || !Array.isArray(args.steps) || args.steps.length !== 1)
+        return fail('Insert one inspection only before an unresolved step, within eight total steps.');
+      const raw = args.steps[0];
+      const goal = label(raw?.goal);
+      if (
+        !goal ||
+        raw.check !== 'inspect' ||
+        (raw.tabId !== undefined && (!Number.isSafeInteger(raw.tabId) || raw.tabId < 0)) ||
+        plan.steps.some(s => s.goal.toLowerCase() === goal.toLowerCase())
+      )
+        return fail('Use a distinct inspection goal.');
+      plan.steps.splice(plan.index, 0, {
+        goal,
+        check: 'inspect',
+        ...(raw.tabId !== undefined ? { tabId: raw.tabId } : {}),
+      });
+    } else if (args.action === 'revise') {
       const approach = label(args.approach);
       if (!approach) return fail('Provide a new approach.');
       if (step.check === 'save' && plan.observed)
@@ -98,7 +115,7 @@ export function changePlan(state: GuardState, args: Record<string, unknown>, blo
       step.completedBy = plan.observed;
       delete plan.observed;
       plan.index++;
-    } else return fail('Choose start, advance or revise.');
+    } else return fail('Choose start, advance, insert or revise.');
   }
   if (!state.plan) return fail('No active plan.');
   return { ok: true, text: planStatus(state.plan), data: { plan: structuredClone(state.plan) } };

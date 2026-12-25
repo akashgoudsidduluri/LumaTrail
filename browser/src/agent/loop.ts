@@ -443,7 +443,16 @@ export class AgentLoop {
         )
       );
     const plan = this.guards.state.plan;
-    return plan ? state + '\n' + note(planStatus(plan)) : state;
+    const progress = plan ? state + '\n' + note(planStatus(plan)) : state;
+    const left = this.options.turnCap - this.#turns;
+    return left > 0 && left <= 4
+      ? progress +
+          '\n' +
+          note(
+            left +
+              ' turns remain. Prioritize verification, requested files and a supported answer. Report missing details as partial.',
+          )
+      : progress;
   }
 
   /**

@@ -34,3 +34,21 @@ describe('Plan evidence', () => {
     expect(plan.observed).toBeUndefined();
   });
 });
+
+it('adds a new inspection without skipping existing obligations or reusing evidence', () => {
+  const state = structuredClone(EMPTY_GUARDS);
+  const steps = [
+    { goal: 'Find the source', check: 'inspect' },
+    { goal: 'Save the file', check: 'save' },
+  ];
+  changePlan(state, { action: 'start', steps }, false);
+  const insert = { action: 'insert', steps: [{ goal: 'Check the publication date', check: 'inspect' }] };
+  expect(changePlan(state, insert, true).ok).toBe(false);
+  expect(changePlan(state, insert, false).ok).toBe(true);
+  expect(changePlan(state, insert, false).ok).toBe(false);
+  expect(state.plan?.steps.slice(1)).toEqual(steps);
+  expect(changePlan(state, { action: 'advance' }, false).ok).toBe(false);
+  observeStep(state.plan!, 'read', 1, false, ok('ok', { data: { matches: 1 } }));
+  expect(changePlan(state, { action: 'advance' }, false).ok).toBe(true);
+  expect(changePlan(state, { action: 'advance' }, false).ok).toBe(false);
+});
