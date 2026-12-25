@@ -4,6 +4,7 @@
 // blocked sites and tab placement passed in.
 import type { Controller, Session, SessionConfig, TabsData } from '@src/browser-control';
 import type { LayerPort } from '@src/agent/ports';
+import { settleTab } from './settle-tab';
 import type { PageBorder } from './border';
 
 /** The extension's labels, defused wherever page text holds them. */
@@ -55,6 +56,12 @@ export function layerPort(session: Session, border?: Pick<PageBorder, 'around'>)
       const tabId = screenshotTab(session, args);
       if (tabId === null || dialogOpen(session, tabId)) return run();
       return border.around(tabId, run);
+    },
+    settleNewTab(tabId, stop) {
+      return settleTab(
+        () => chrome.tabs.get(tabId),
+        () => stop() || !session.hasTab(tabId),
+      );
     },
     async tabs() {
       const result = await session.call('tabs', { action: 'list' });

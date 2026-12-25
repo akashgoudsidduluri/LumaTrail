@@ -1223,6 +1223,10 @@ export class AgentLoop {
       const o = await this.#execute(call);
       outcomes.push(o);
       await this.#record(o);
+      const opened = o.result?.receipt?.newTab;
+      if (opened && !o.isError && !o.result?.pending?.length && !o.handover) {
+        await this.options.layer.settleNewTab?.(opened.tabId, () => this.options.signal.aborted || this.hasSteering());
+      }
       i++;
       if (o.done) break;
       if (i < runnable.length && (kind === 'mutate' || kind === 'wait' || kind === 'state')) {

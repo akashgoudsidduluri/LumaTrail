@@ -15,3 +15,9 @@ corepack pnpm autorun public-discovery --args '{"publicQuery":"python pathlib"}'
 ```
 
 The test verifies navigation from a blank tab and live ranked references in the next provider request. A scripted provider supplies the query and returns partial. No claim about Python is evaluated here.
+
+## Following a result into a new tab
+
+The first live trials exposed a redirect race. Chrome had recorded the click and opened a new tab. The next model turn saw the search engine redirect URL before the source loaded. The extension now records the receipt, then checks the new shared tab’s load status and address for up to 22 observations spaced 180 ms apart. It waits for two consecutive matching complete observations after an initial settling period. Stop, new instructions, a closed tab or loss of sharing ends the wait. No further click is made. A stable address does not establish that the page is useful or trustworthy.
+
+Two reruns reached the destination instead of stopping on the redirect. One destination was a third-party editor and the other displayed an access check. Both tasks remained partial.
