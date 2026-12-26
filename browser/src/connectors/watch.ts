@@ -1,5 +1,6 @@
 // A single public push monitor. No credentials, model calls or background tab access.
 import { publicUrl, readPublic, type Permit } from './read';
+import { withAlerts, saveAlerts, type Alert } from '../store/alerts';
 export const watchKey = 'lt.publicPush';
 export const hour = 3600000;
 export type Watch = {
@@ -42,9 +43,28 @@ export async function currentWatch(): Promise<Watch | undefined> {
   return (await chrome.storage.local.get(watchKey))[watchKey] as Watch | undefined;
 }
 export async function writeWatch(value?: Watch, expectedId?: string) {
-  await navigator.locks.request(watchKey, async () => {
-    if (expectedId && (await currentWatch())?.id !== expectedId) return;
-    if (value) await chrome.storage.local.set({ [watchKey]: value });
-    else await chrome.storage.local.remove(watchKey);
+  await withAlerts(async rows => {
+    const current = await currentWatch();
+    if (expectedId && current?.id !== expectedId) return;
+    if (!value || !expectedId) {
+      const kept = rows.filter(a => !a.id.startsWith('watch-'));
+      if (value) await saveAlerts(rows, kept, { [watchKey]: value });
+      else {
+        await chrome.storage.local.remove(watchKey);
+        await saveAlerts(rows, kept);
+      }
+      return;
+    }
+    // No delayed completion after deletion, replacement or a competing sample.
+    if (!current || value.id !== current.id || value.attempts !== current.attempts + 1 || value.last <= current.last)
+      return;
+    let kind: Alert['kind'] | undefined;
+    if (value.failed) {
+      if (!current.failed) kind = 'failed';
+    } else if (value.push !== current.push) kind = 'push';
+    else if (current.failed) kind = 'recovered';
+    if (!kind) return chrome.storage.local.set({ [watchKey]: value });
+    const event = { id: `watch-${value.id}-${value.attempts}`, owner: value.id, kind, at: value.last, read: false };
+    await saveAlerts(rows, [event, ...rows], { [watchKey]: value });
   });
 }

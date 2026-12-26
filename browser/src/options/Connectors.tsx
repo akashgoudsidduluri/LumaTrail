@@ -97,7 +97,8 @@ function PublicCheck() {
         <div className="mt-2 text-sm">
           <p>
             Optional watch sends this public repository name to api.github.com hourly for up to 24 hours while Chrome
-            runs. Results stay here. No account or model access.
+            runs. Changes and failed checks appear in Alerts and, if allowed, desktop notifications. No account or model
+            access.
           </p>
           <button className={field + ' mt-2'} onClick={() => void writeWatch(startWatch(baseline.name, baseline.push))}>
             Watch pushes for 24 hours

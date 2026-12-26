@@ -67,6 +67,24 @@ export function DataSection() {
   const [used, setUsed] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function erase() {
+    setDeleting(true);
+    setFailed(false);
+    setDeleted(false);
+    try {
+      const reply = await chrome.runtime.sendMessage({ type: DATA_REQUEST, op: 'delete-all' });
+      if (reply?.ok !== true) throw Error('Deletion unconfirmed');
+      setConfirming(false);
+      setDeleted(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      measure();
+      setDeleting(false);
+    }
+  }
   const measure = () =>
     void navigator.storage
       ?.estimate()
@@ -84,26 +102,25 @@ export function DataSection() {
       <PreviousCard onDeleted={measure} />
       <PrivacyCard />
       <SettingsCard title={t('data.everything')} description={t('data.everythingHint')} className="flex flex-col gap-2">
+        {failed && <Notice tone="error">{t('data.deleteFailed')}</Notice>}
         {deleted ? <Notice tone="ok">{t('data.deleted')}</Notice> : null}
         {confirming ? (
           <div className="flex gap-2">
-            <Button
-              variant="danger"
-              onClick={() =>
-                void chrome.runtime.sendMessage({ type: DATA_REQUEST, op: 'delete-all' }).then(() => {
-                  setConfirming(false);
-                  setDeleted(true);
-                  measure();
-                })
-              }>
+            <Button variant="danger" disabled={deleting} onClick={() => void erase()}>
               {t('data.everythingConfirm')}
             </Button>
-            <Button variant="ghost" onClick={() => setConfirming(false)}>
+            <Button variant="ghost" disabled={deleting} onClick={() => setConfirming(false)}>
               {t('common.cancel')}
             </Button>
           </div>
         ) : (
-          <Button className="self-start" variant="danger" onClick={() => setConfirming(true)}>
+          <Button
+            className="self-start"
+            variant="danger"
+            onClick={() => {
+              setDeleted(false);
+              setConfirming(true);
+            }}>
             {t('data.everything')}
           </Button>
         )}

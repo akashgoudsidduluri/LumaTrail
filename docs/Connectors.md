@@ -67,3 +67,17 @@ baseline. Site blocks and failed requests count toward the limit. Chrome can
 delay alarms while sleeping. Missed checks are skipped. View the last known push,
 change time and failure status in Connectors. Stop and delete removes the local
 record and alarm. No model, private account or background page is involved.
+
+### Alerts in 0.9.0
+
+The panel's Alerts list stores up to 50 local events. Out-of-view task results
+and watch updates use the same list and optional Chrome notifications. The
+watch reports a changed push timestamp, the first failure in a series, and
+recovery. If a recovered check also detects a change, only the change is sent.
+Stopping or replacing a watch removes its alerts. Clearing alerts leaves the
+watch running. Temporary approval prompts stay separate.
+
+Chrome can delay or suppress desktop delivery. Use the panel to see recorded
+results. No delivery guarantee is made if the browser is closed, a worker
+is interrupted during a write, or profile storage is unavailable. A change
+in the public GitHub push timestamp does not identify commits or branches.

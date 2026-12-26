@@ -462,6 +462,7 @@
   "data.everything": "Delete everything",
   "data.everythingHint": "Deletes all conversations, attached files and run records, your shortcuts, your site rules, your settings, and your models with their API keys. It also deletes the conversations the previous version left. Running tasks stop first. This cannot be undone. Your Privacy choices stay as they are.",
   "data.everythingConfirm": "Delete everything now",
+  "data.deleteFailed": "Deletion could not be confirmed. Some data may remain. Try again.",
   "data.deleted": "Everything was deleted.",
   "data.previous": "Legacy conversations (v0.2)",
   "data.previousHint": "{count} conversations from v0.2. This version can't open them. Export them as Markdown to keep them.",

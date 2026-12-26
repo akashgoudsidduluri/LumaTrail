@@ -1,57 +1,50 @@
 // Modified by LumaTrail. See public/NOTICE.txt.
-// Attention: when a run needs the user, or finishes, while no panel of its conversation is in view, a system
-// notification says so. Its text is the extension's own words and a site the extension read from the tab; never page or
-// model text. A click brings the run's tab to the front. Notifications need a permission the user may not have allowed
-// yet; without it, the toolbar badge is the only signal.
-import { siteOf } from '@src/browser-control';
+// Temporary prompts stay out of the inbox. Out-of-view task results and watch changes share it.
+import { desktop, markRead, saveAlerts, withAlerts, type Alert } from '@src/store/alerts';
 import type { OpenPrompt } from '@src/ui/protocol';
 
 const tabOfNotification = new Map<string, number>();
 
-const NEEDS: Record<string, (site: string) => string> = {
-  'write-card': site => `LumaTrail asks before it changes something on ${site}.`,
-  handover: site => `LumaTrail needs you: a step on ${site} is yours to do.`,
-  'ask-takeover': site => `LumaTrail needs you to do a step on ${site}.`,
-  'ask-input': () => 'LumaTrail has a question for you.',
-  'save-file': () => 'LumaTrail asks before it saves a file.',
-  confirm: () => 'LumaTrail has a question for you.',
-};
-
-async function siteOfTab(tabId: number | undefined): Promise<string> {
-  if (tabId === undefined) return 'this site';
-  const tab = await chrome.tabs.get(tabId).catch(() => null);
-  return siteOf(tab?.url ?? '') || 'this site';
+function rememberTab(id: string, tabId: number | undefined) {
+  if (tabId === undefined) return;
+  if (tabOfNotification.size >= 100) tabOfNotification.delete(tabOfNotification.keys().next().value!);
+  tabOfNotification.set(id, tabId);
 }
 
 export async function notifyNeeds(prompt: OpenPrompt, fallbackTab: number | undefined): Promise<void> {
-  const tabId = prompt.tabId ?? fallbackTab;
-  const site = await siteOfTab(tabId);
-  await show(`needs-${prompt.id}`, (NEEDS[prompt.kind] ?? NEEDS.confirm)(site), tabId);
+  const id = `needs-${prompt.id}`;
+  rememberTab(id, prompt.tabId ?? fallbackTab);
+  await desktop(id, 'A task needs your attention.');
 }
 
-export async function notifyFinished(conversationId: string, ok: boolean, tabId: number | undefined): Promise<void> {
-  await show(
-    `done-${conversationId}`,
-    ok ? 'LumaTrail finished the task.' : 'LumaTrail stopped before finishing.',
-    tabId,
-  );
-}
-
-async function show(id: string, message: string, tabId: number | undefined): Promise<void> {
-  if (!globalThis.chrome?.notifications) return;
-  if (tabId !== undefined) tabOfNotification.set(id, tabId);
-  await chrome.notifications
-    .create(id, { type: 'basic', iconUrl: chrome.runtime.getURL('/icon-128.png'), title: 'LumaTrail', message })
-    .catch(() => undefined);
+export async function notifyFinished(
+  conversationId: string,
+  ok: boolean,
+  tabId: number | undefined,
+  runId: string = crypto.randomUUID(),
+): Promise<void> {
+  const id = `done-${runId}`;
+  rememberTab(id, tabId);
+  await withAlerts(async rows => {
+    if (rows.some(a => a.id === id)) return;
+    const event: Alert = { id, owner: conversationId, kind: ok ? 'done' : 'stopped', at: Date.now(), read: false };
+    await saveAlerts(rows, [event, ...rows]);
+  });
 }
 
 export function clearNotification(id: string): void {
+  tabOfNotification.delete(id);
   void chrome.notifications?.clear(id).catch(() => undefined);
 }
 
 function onClicked(id: string): void {
   const tabId = tabOfNotification.get(id);
   clearNotification(id);
+  if (id.startsWith('watch-') || id.startsWith('done-')) void markRead([id]).catch(() => undefined);
+  if (id.startsWith('watch-')) {
+    void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#connectors') });
+    return;
+  }
   if (tabId === undefined) return;
   // A click is a user gesture: the panel may open here (it is not known whether Chrome accepts it).
   chrome.sidePanel.open({ tabId }).catch(() => undefined);

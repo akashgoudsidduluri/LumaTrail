@@ -19,6 +19,7 @@ import { transcribeAudio } from '@src/llm/transcribe';
 import { newId, putBlob } from '@src/store/conversations';
 import { INITIAL, isActive, reduce } from './state';
 import { Transcript } from './Transcript';
+import { Alerts } from './Alerts';
 import { HistoryDrawer } from './History';
 import { Cards, containsCardNumber } from './Cards';
 import { NoticeCard } from './NoticeCard';
@@ -164,6 +165,15 @@ export function App() {
   useEffect(() => {
     if (state.returned.length) setDraft(state.returned.map(q => q.text).join('\n'));
   }, [state.returned]);
+  const openConversation = (id: string) => {
+    setHistoryOpen(false);
+    if (!client) return;
+    // A conversation with tabs in this session is shown in its own tab, not copied here (the worker sets that
+    // tab's panel back to it); any other is only shown in this panel until the user takes it up.
+    const tabs = state.history.find(item => item.id === id)?.tabs ?? [];
+    if (tabs.length && !tabs.includes(client.tabId)) showTab(tabs[0]);
+    client.send({ type: 'open', conversationId: id, tabId: client.tabId });
+  };
   const queryHistory = useCallback((query: string) => client?.send({ type: 'history', query }), [client]);
 
   useEffect(() => void setLanguage(settings.uiLanguage), [settings.uiLanguage]);
@@ -403,6 +413,12 @@ export function App() {
           <SettingsIcon />
         </IconButton>
       </header>
+      <Alerts
+        active={!!active}
+        onOpen={openConversation}
+        onExpand={() => queryHistory('')}
+        available={id => state.history.some(a => a.id === id)}
+      />
       {!model && models.length > 0 ? <p className="px-3 py-1 text-sm text-nb-muted">{t('lt.select')}</p> : null}
       {model ? (
         <div className="flex items-center gap-2 border-b border-nb-border px-3 py-2 text-xs text-nb-muted">
@@ -488,15 +504,7 @@ export function App() {
         items={state.history}
         currentId={state.conversationId}
         onQuery={queryHistory}
-        onOpen={id => {
-          setHistoryOpen(false);
-          if (!client) return;
-          // A conversation with tabs in this session is shown in its own tab, not copied here (the worker sets that
-          // tab's panel back to it); any other is only shown in this panel until the user takes it up.
-          const tabs = state.history.find(item => item.id === id)?.tabs ?? [];
-          if (tabs.length && !tabs.includes(client.tabId)) showTab(tabs[0]);
-          client.send({ type: 'open', conversationId: id, tabId: client.tabId });
-        }}
+        onOpen={openConversation}
         onRename={(id, title) => client?.send({ type: 'rename', conversationId: id, title })}
         agentTabsOnEnd={settings.agentTabsOnEnd}
         onExport={id => client?.send({ type: 'export', conversationId: id })}

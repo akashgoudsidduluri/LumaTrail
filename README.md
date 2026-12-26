@@ -1,6 +1,6 @@
 # LumaTrail
 
-LumaTrail 0.8.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
+LumaTrail 0.9.0 is a Chrome extension that uses your chosen model to work with web pages. A separate local reader can search text and tables without a model.
 
 **Use a fresh Chrome profile and public or synthetic data.** The agent has debugger and all-site access. Chrome profile storage holds provider keys and history without separate vault encryption. Keep personal accounts, passwords, one-time codes and payment details out of this build. [Privacy notes](browser/PRIVACY.md)
 
@@ -56,6 +56,8 @@ When a control moves or a description matches several fields, the agent can refr
 In the full agent, open a public reference page and ask “Use a focused read to explain the key distinction on this page. Cite the supporting passage and save a short Markdown report.” The extension checks the references it issues and appends the selected excerpts. Review the claims against those excerpts before relying on them. [Architecture and limits](docs/Focused-research.md)
 
 ## Latest checks
+
+[Version 0.9.0](docs/test-results-0.9.0.json) adds a shared local inbox for out-of-view task results and [public GitHub watch alerts](docs/Connectors.md). Desktop notifications are optional. Settings now checks whether the worker confirmed deletion. This development build remains limited to public or synthetic data.
 
 [Version 0.8.0](docs/test-results-0.8.0.json) adds [manual connector reads and an optional hourly public GitHub watch](docs/Connectors.md), local preference profiles, experimental encrypted test entries, and refusal of screenshots on detected sign-in views. A scripted Chrome check read a real public repository and verified creation and removal of its alarm. Only test data was used for the signed-in APIs. The default ZIP requires a registered client and a rebuild for Google.
 

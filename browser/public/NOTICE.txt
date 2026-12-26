@@ -1,4 +1,4 @@
-LumaTrail 0.8.0 development build · December 2026
+LumaTrail 0.9.0 development build · December 2026
 Based on Nanobrowser 0.3.0 by the Nanobrowser contributors, Apache License 2.0.
 https://github.com/nanobrowser/nanobrowser/tree/09ffdf47e53b1f2b35ccc815fbc83c56f266965f
 See LICENSE.txt. This is an independent fork. Upstream trademarks belong to their owners.

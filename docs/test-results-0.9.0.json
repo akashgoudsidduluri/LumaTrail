@@ -1,0 +1,73 @@
+{
+  "version": "0.9.0",
+  "status": "Development only. Use synthetic or public data.",
+  "unit": {
+    "passed": 1042,
+    "skipped": 6
+  },
+  "chrome": "Chrome for Testing 159, Linux, disposable profiles",
+  "focusedBrowserChecks": [
+    "scenarios",
+    "welcome",
+    "panel-consent",
+    "panel-chat",
+    "panel-run",
+    "panel-plan",
+    "panel-recovery",
+    "panel-history",
+    "panel-cards",
+    "panel-tabs",
+    "restart-restore",
+    "panel-shortcuts",
+    "panel-screenshot-tab",
+    "voice",
+    "permission-warnings",
+    "panel-attach",
+    "panel-compact",
+    "panel-instructions",
+    "panel-save",
+    "providers-test",
+    "providers-window",
+    "alerts",
+    "alerts"
+  ],
+  "scenariosSelected": 18,
+  "alertResults": [
+    {
+      "events": 6,
+      "chromeRegistration": "verified",
+      "panelReopen": true,
+      "taskRouting": true,
+      "cancellation": true,
+      "wipe": true
+    },
+    {
+      "events": 6,
+      "chromeRegistration": "permission absent",
+      "panelReopen": true,
+      "taskRouting": true,
+      "cancellation": true,
+      "wipe": true
+    }
+  ],
+  "limits": [
+    "Injected five task completions, a duplicate and one watch sample through production handlers. Verified panel reopen, task routing, read, clear, stale completion after cancellation and after worker wipe.",
+    "No OS banner, real click, live model, overnight delivery or general wipe guarantee tested."
+  ],
+  "baselineFullScenarioRun": {
+    "version": "0.8.0",
+    "commit": "44bf001",
+    "passed": 275,
+    "total": 283,
+    "failed": [
+      "B1-states-values",
+      "B2-masking",
+      "R4-cropped-labels",
+      "L1-screenshot-masked",
+      "L2-screenshot-rerendered",
+      "L2-screenshot-aria-hidden",
+      "L3-screenshot-hidden-frame",
+      "F-6.10-tab-closes-itself"
+    ]
+  }
+}

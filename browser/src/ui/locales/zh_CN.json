@@ -462,6 +462,7 @@
   "data.everything": "删除全部数据",
   "data.everythingHint": "删除所有对话、附加的文件和运行记录、你的快捷指令、网站规则、设置，以及模型和它们的 API 密钥。也会删除上一版本留下的对话。正在运行的任务会先停止。此操作无法撤销。你的隐私选择保持不变。",
   "data.everythingConfirm": "立即删除全部数据",
+  "data.deleteFailed": "无法确认删除成功。部分数据可能仍然存在，请重试。",
   "data.deleted": "已删除全部数据。",
   "data.previous": "旧版对话（v0.2）",
   "data.previousHint": "共 {count} 个来自 v0.2 的对话。此版本无法打开它们，可以导出为 Markdown 保存。",

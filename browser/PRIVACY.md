@@ -1,6 +1,6 @@
 # LumaTrail privacy notes
 
-LumaTrail 0.8.0 · See NOTICE.txt in the extension package for source attribution.
+LumaTrail 0.9.0 · See NOTICE.txt in the extension package for source attribution.
 
 ## Reader
 
@@ -97,3 +97,9 @@ The standalone Reader includes none of these controls.
 A separate opt-in watch repeats a public GitHub repository check hourly for up
 to 24 hours. Its name, push timestamp and check status are stored locally until
 you stop and delete it. No signed-in connector runs on a schedule.
+
+The Agent keeps up to 50 alert records in local profile storage. Each contains
+a status, time, read flag and local identifiers. Optional Chrome notifications
+for these events omit site names, prompts, results and repository names.
+Clear alerts in the panel, delete the related conversation or watch, or use
+Delete everything. The operating system may keep its own notification history.
